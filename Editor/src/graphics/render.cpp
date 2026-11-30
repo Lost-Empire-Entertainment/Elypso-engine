@@ -339,32 +339,11 @@ namespace ElypsoEditor::Graphics
         // CREATE BUTTONS
         //
 
-        Text* importModelsButton = Render::CreateText(
+        Text* importGLBButton = Render::CreateButton(
             font,
-            viewport);
-        importModelsButton->SetText("Import glb model", true);
-
-        TextData importModelsTextData = Render::GetTextData(importModelsButton);
-        if (!importModelsTextData.text)
-        {
-            KalaWindowCore::ForceClose(
-                "Elypso Editor render error",
-                "Failed to get import models button text data because import models text was invalid!");
-        }
-
-        importModelsTextData.textMesh->SetViewportAnchorPosition(AnchorPosition::TOP_CENTER);
-        importModelsTextData.textMesh->SetSelfAnchorPosition(AnchorPosition::TOP_CENTER);
-
-        importModelsTextData.textBackgroundMesh->SetSelfAnchorPosition(AnchorPosition::CENTER);
-        importModelsTextData.textBackgroundMesh->SetTargetAnchorPosition(
-            AnchorPosition::CENTER,
-            importModelsTextData.textMesh->GetID());
-
-        importModelsTextData.textBackgroundMesh->SetIgnoreHoverState(false);
-        importModelsTextData.textBackgroundMesh->SetMouseButtonPressedCallback(
-            MouseButton::M_LEFT,
-            [primary3DShader]() 
-                { 
+            viewport,
+            [primary3DShader]()
+                {
                     string err = Render::ImportMeshes(primary3DShader);
                     if (!err.empty())
                     {
@@ -374,6 +353,17 @@ namespace ElypsoEditor::Graphics
                             LogType::LOG_WARNING);
                     }
                 });
+        importGLBButton->SetText("Import GLB", true);
+
+        TextData importGLBButtonData = Render::GetTextData(importGLBButton);
+
+        importGLBButtonData.textMesh->SetViewportAnchorPosition(AnchorPosition::TOP_CENTER);
+        importGLBButtonData.textMesh->SetSelfAnchorPosition(AnchorPosition::TOP_CENTER);
+
+        importGLBButtonData.textBackgroundMesh->SetSelfAnchorPosition(AnchorPosition::CENTER);
+        importGLBButtonData.textBackgroundMesh->SetTargetAnchorPosition(
+            AnchorPosition::CENTER,
+            importGLBButtonData.textMesh->GetID());
 
         //
         // FINISH
@@ -1104,6 +1094,86 @@ namespace ElypsoEditor::Graphics
 
         vp1_Text_all.push_back(textData);
         return vp1_Text_all.back().text;
+    }
+
+    Text* Render::CreateButton(
+        ImportFont* font,
+        Viewport* viewport,
+        function<void()> pressCallback,
+        Mesh* targetMeshAnchor)
+    {
+        if (!font)
+        {
+            Log::Print(
+                "Failed to create button because font was invalid!",
+                "EE_RENDER",
+                LogType::LOG_WARNING);
+
+            return {};
+        }
+        if (!viewport)
+        {
+            Log::Print(
+                "Failed to create button because viewport was invalid!",
+                "EE_RENDER",
+                LogType::LOG_WARNING);
+
+            return {};
+        }
+
+        //sync ids before generating text
+        EngineCore::SyncID();
+
+        Text* importModelsButton = Render::CreateText(
+            font,
+            viewport,
+            targetMeshAnchor);
+
+        TextData importModelsTextData = Render::GetTextData(importModelsButton);
+        if (!importModelsTextData.text)
+        {
+            KalaWindowCore::ForceClose(
+                "Elypso Editor render error",
+                "Failed to get import models button text data because import models text was invalid!");
+        }
+
+        importModelsTextData.textBackgroundMesh->SetIgnoreHoverState(false);
+        importModelsTextData.textBackgroundMesh->SetMouseButtonPressedCallback(
+            MouseButton::M_LEFT,
+            function<void()>(pressCallback));
+
+        auto set_hovered_color = [importModelsTextData](bool isHovered) -> void
+            {
+                Material* mat{};
+                string err = Material::GetRegistry().GetContent(
+                    importModelsTextData.textBackgroundMesh->GetMaterialID(), 
+                    mat);
+                if (!err.empty())
+                {
+                    KalaWindowCore::ForceClose(
+                        "Elypso Editor render error",
+                        "Failed to get text background mesh '" 
+                        + to_string(importModelsTextData.textBackgroundMesh->GetID()) 
+                        + "' material because it was invalid! Reason: " + err);
+                }
+
+                static vec4 hoveredColor = vec4{0.5f, 0.5f, 0.8f, 0.7f};
+                static vec4 notHoveredColor = vec4{0.5f, 0.5f, 0.8f, 0.3f};
+
+                mat->SetBaseColor(vec4(isHovered ? hoveredColor : notHoveredColor));
+            };
+
+        importModelsTextData.textBackgroundMesh->SetOnHoverStartCallback([set_hovered_color]()
+            {
+                set_hovered_color(true);
+            });
+
+        importModelsTextData.textBackgroundMesh->SetOnHoverExitCallback([set_hovered_color]()
+            {
+                set_hovered_color(false);
+            });
+
+        return importModelsButton;
     }
 
     Texture* Render::CreateTexture(

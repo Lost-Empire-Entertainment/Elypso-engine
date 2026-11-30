@@ -8,6 +8,7 @@
 #include <string>
 #include <vector>
 #include <filesystem>
+#include <functional>
 
 #include "core/kw_input.hpp"
 #include "graphics/kg_context.hpp"
@@ -38,6 +39,7 @@ namespace ElypsoEditor::Graphics
     using std::string;
     using std::vector;
     using std::filesystem::path;
+    using std::function;
 
     struct TextData
     {
@@ -98,12 +100,23 @@ namespace ElypsoEditor::Graphics
             const vector<Mesh*>& meshes);
 
         //Returns the text data for the text widget, returns empty struct if not found
+        KNODISCARD
         static TextData GetTextData(Text* text);
         //Create a new text, runs once,
         //assign target mesh anchor to anchor this text mesh to that mesh
+        KNODISCARD
         static Text* CreateText(
             ImportFont* font,
             Viewport* viewport,
+            Mesh* targetMeshAnchor = {});
+
+        //Create a new button, runs once,
+        //assign target mesh anchor to anchor this button mesh to that mesh
+        KNODISCARD
+        static Text* CreateButton(
+            ImportFont* font,
+            Viewport* viewport,
+            function<void()> pressCallback,
             Mesh* targetMeshAnchor = {});
 
         //Create a new texture, runs once
