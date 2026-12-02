@@ -433,8 +433,8 @@ namespace ElypsoEditor::Graphics
         string pointOne = ElypsoEditorCore::GetFPS()[2];
         string pointZeroOne = ElypsoEditorCore::GetFPS()[3];
 
-        if (lastFPS != ""
-            && fps == "")
+        if (!lastFPS.empty()
+            && fps.empty())
         {
             lastFPS = fps;
 
