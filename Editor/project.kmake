@@ -165,7 +165,7 @@ headers:
     "../external/kalalua/include"
 warninglevel: "normal"
 defines: "LIB_STATIC"
-customflags: "export-compile-commands", "export-vscode-sln"
+customflags: "export-compile-commands"
 
 #profile debug-windows
 buildtype: "debug"

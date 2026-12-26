@@ -140,7 +140,6 @@ namespace ElypsoEditor::Graphics
 
         Viewport* viewport = ElypsoEditorCore::GetViewport();
         Shader* primary3DShader = ElypsoEditorCore::Get3DShader();
-        Input* input = ElypsoEditorCore::GetInput();
 
         viewport->SetType(ViewportType::FILL);
 
