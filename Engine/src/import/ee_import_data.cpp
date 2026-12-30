@@ -223,6 +223,8 @@ namespace ElypsoEngine::Import
             "Imported headers from asset data file '" + assetPath.string() + "'!",
             "EE_IMPORT_DATA",
             LogType::LOG_SUCCESS);
+            
+        Log::Print("@@@@@ sad count: " + to_string(streamedAssetData.size()));
 
         return "";
     }

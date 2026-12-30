@@ -88,9 +88,11 @@ namespace ElypsoEditor::Graphics
         static path GetLastImportedMeshPath();
         static vector<Mesh*> GetLastImportedMeshPointers();
 
-        //Returns error string on failure, runs over time, runs once
+        //Returns error string on failure, runs once
         KNODISCARD
-        static string ImportMeshes(Shader* shader);
+        static string ImportMeshes(
+            Shader* shader,
+            bool testExport = false);
 
         //Returns error string on failure
         //runs once, temporarily combined with ImportMeshes

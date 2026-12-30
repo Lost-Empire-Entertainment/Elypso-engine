@@ -7,7 +7,6 @@
 
 #include "core/ee_core.hpp"
 #include "core/kw_core.hpp"
-#include "graphics/kw_window_global.hpp"
 
 #include "core/core.hpp"
 #include "graphics/render.hpp"
@@ -18,7 +17,6 @@ using KalaHeaders::KalaLog::LogType;
 using ElypsoEngine::Core::AppConfig;
 
 using KalaWindow::Core::KalaWindowCore;
-using KalaWindow::Graphics::Window_Global;
 
 using ElypsoEditor::Core::ElypsoEditorCore;
 using ElypsoEditor::Graphics::Render;
@@ -43,10 +41,6 @@ void ElypsoEngine::Core::Init()
 
     ElypsoEditorCore::Initialize();
     Render::Initialize();
-    
-    Window_Global::CreateNotification(
-        "test notification title",
-        "test notification description");
 }
 
 void ElypsoEngine::Core::EarlyUpdate()

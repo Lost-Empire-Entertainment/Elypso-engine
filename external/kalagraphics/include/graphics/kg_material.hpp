@@ -178,7 +178,11 @@ namespace KalaGraphics::Graphics
         u32 GetBaseColorTextureID();
         void SetBaseColorTextureID(u32 newValue);
 
-        void Destroy();
+        //Destroy this material,
+        //set keepTextures to true if you don't want the textures to be destroyed.
+        //KeepTextures state is ignored if more than one
+        //texture has more than one material owner 
+        void Destroy(bool keepTextures = false);
     private:
         ~Material();
 

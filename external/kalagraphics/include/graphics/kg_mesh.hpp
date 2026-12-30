@@ -365,7 +365,11 @@ namespace KalaGraphics::Graphics
             function<void(f32)>&& newValue,
             bool requireHover = true);
 
-        void Destroy();
+        //Destroy this mesh,
+        //set keepMaterial to true if you don't want the material to be destroyed.
+        //KeepMaterial state is ignored and the material is not 
+        //destroyed if the material has more than one mesh owner 
+        void Destroy(bool keepMaterial = false);
     private:
         ~Mesh();
 

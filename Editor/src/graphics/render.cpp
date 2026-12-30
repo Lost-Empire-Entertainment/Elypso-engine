@@ -137,10 +137,13 @@ namespace ElypsoEditor::Graphics
         EngineCore::SyncID();
 
         const path& exePath = KalaWindowCore::GetExePath();
-
+        
+        //set to adaptive by default because thats the best default 'vsync on' type on windows and linux
+        ElypsoEditorCore::GetGraphicsContext()->SetVSyncState(VSyncState::ADAPTIVE);
+        
         Viewport* viewport = ElypsoEditorCore::GetViewport();
         Shader* primary3DShader = ElypsoEditorCore::Get3DShader();
-
+        
         viewport->SetType(ViewportType::FILL);
 
         //
@@ -667,7 +670,9 @@ namespace ElypsoEditor::Graphics
     path Render::GetLastImportedMeshPath() { return lastImportedMeshPath; }
     vector<Mesh*> Render::GetLastImportedMeshPointers() { return lastImportedMeshPtrs; }
 
-    string Render::ImportMeshes(Shader* shader)
+    string Render::ImportMeshes(
+        Shader* shader,
+        bool testExport)
     {
         if (!shader) return "Shader was invalid!";
 
@@ -708,7 +713,22 @@ namespace ElypsoEditor::Graphics
 
         if (!lastImportedMeshPtrs.empty())
         {
-            for (Mesh* m : lastImportedMeshPtrs) m->Destroy();
+            Log::Print("@@@@@ limc: " + to_string(lastImportedMeshPtrs.size()));
+            Log::Print("@@@@@ mesh count: " + to_string(Mesh::GetRegistry().GetAllContent().size()));
+            Log::Print("@@@@@ tex count: " + to_string(Texture::GetRegistry().GetAllContent().size()));
+            Log::Print("@@@@@ mat count: " + to_string(Material::GetRegistry().GetAllContent().size()));
+            Log::Print("@@@@@ shader count: " + to_string(Shader::GetRegistry().GetAllContent().size()));
+            
+            for (Mesh* m : lastImportedMeshPtrs)
+            {
+                Log::Print("@@@@@ destroying mesh '" + to_string(m->GetID()) + "'");
+                if (m)
+                {
+                    const string id = to_string(m->GetID());
+                    m->Destroy();
+                    Log::Print("@@@@@ destroyed mesh '" + id + "'");
+                }
+            }
             lastImportedMeshPtrs.clear();
 
             //make sure latest model has latest content
@@ -795,20 +815,23 @@ namespace ElypsoEditor::Graphics
 
         static int exportIndex{};
 
-        //temporarily exporting meshes right after import succeeds
-        string err = ExportMeshes(
-            lastImportedMeshPath.parent_path() 
-            / string(lastImportedMeshPath.stem().string() + "_" + to_string(++exportIndex) + ".edat"),
-            lastImportedMeshPtrs);
-
-        if (!err.empty())
+        //export meshes right after import succeeds
+        if (testExport)
         {
-            Log::Print(
-                "Failed to export meshes! Reason: " + err,
-                "EE_RENDER",
-                LogType::LOG_WARNING);
+            string err = ExportMeshes(
+                lastImportedMeshPath.parent_path() 
+                / string(lastImportedMeshPath.stem().string() + "_" + to_string(++exportIndex) + ".edat"),
+                lastImportedMeshPtrs);
 
-            return {};
+            if (!err.empty())
+            {
+                Log::Print(
+                    "Failed to export meshes! Reason: " + err,
+                    "EE_RENDER",
+                    LogType::LOG_WARNING);
+    
+                return {};
+            }
         }
 
         return {};
