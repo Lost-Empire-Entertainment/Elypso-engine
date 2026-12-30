@@ -5,7 +5,7 @@
 KalaGraphics supports importing `.vert`, `.frag`, `.geom`, `.spv`, `.glb` and `.png` files and can export `.glb` and `.png` files.
 
 Please be aware that this library/software has limited or no documentation at the current stage due to the KalaKit and the Elypso Engine ecosystem being in early development, if you have questions then message me on discord at @kirjukala
- or via [email](mailto:sanderveski@gmail.com?subject=Questions%20about%20KalaKit%20and%20the%20Elypso%20Engine%20ecosystem). The website linked at the right side also does not currently function because both the domain and its [server backend](https://github.com/kalakit/kalaserver) are still in early development.
+ or via [email](mailto:sanderveski@gmail.com?subject=Questions%20about%20KalaKit%20and%20the%20Elypso%20Engine%20ecosystem).
 
 This project relies on several [external dependencies](external), this repository [license](LICENSE.md) does not apply to them.
 

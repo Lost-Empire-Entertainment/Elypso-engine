@@ -3,7 +3,7 @@
 **KalaLua** is a C++ 20 wrapper library around the Lua source code for Windows and Linux that allows you register C++ functions in **KalaLua** that can be called in your Lua script or to call Lua-created functions through **KalaLua** without needing to ever touch Lua source code itself in any way inside your own program unless you want Lua state pointer access.
 
 Please be aware that this library/software has limited or no documentation at the current stage due to the KalaKit and the Elypso Engine ecosystem being in early development, if you have questions then message me on discord at @kirjukala
- or via [email](mailto:sanderveski@gmail.com?subject=Questions%20about%20KalaKit%20and%20the%20Elypso%20Engine%20ecosystem). The website linked at the right side also does not currently function because both the domain and its [server backend](https://github.com/kalakit/kalaserver) are still in early development.
+ or via [email](mailto:sanderveski@gmail.com?subject=Questions%20about%20KalaKit%20and%20the%20Elypso%20Engine%20ecosystem).
 
 This project relies on several [external dependencies](external), this repository [license](LICENSE.md) does not apply to them.
 
