@@ -1,39 +1,39 @@
 /*
- * Copyright © 2014  Google, Inc.
- *
- *  This is part of HarfBuzz, a text shaping library.
- *
- * Permission is hereby granted, without written agreement and without
- * license or royalty fees, to use, copy, modify, and distribute this
- * software and its documentation for any purpose, provided that the
- * above copyright notice and the following two paragraphs appear in
- * all copies of this software.
- *
- * IN NO EVENT SHALL THE COPYRIGHT HOLDER BE LIABLE TO ANY PARTY FOR
- * DIRECT, INDIRECT, SPECIAL, INCIDENTAL, OR CONSEQUENTIAL DAMAGES
- * ARISING OUT OF THE USE OF THIS SOFTWARE AND ITS DOCUMENTATION, EVEN
- * IF THE COPYRIGHT HOLDER HAS BEEN ADVISED OF THE POSSIBILITY OF SUCH
- * DAMAGE.
- *
- * THE COPYRIGHT HOLDER SPECIFICALLY DISCLAIMS ANY WARRANTIES, INCLUDING,
- * BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND
- * FITNESS FOR A PARTICULAR PURPOSE.  THE SOFTWARE PROVIDED HEREUNDER IS
- * ON AN "AS IS" BASIS, AND THE COPYRIGHT HOLDER HAS NO OBLIGATION TO
- * PROVIDE MAINTENANCE, SUPPORT, UPDATES, ENHANCEMENTS, OR MODIFICATIONS.
- *
- * Google Author(s): Behdad Esfahbod
- */
+* Copyright © 2014  Google, Inc.
+*
+*  This is part of HarfBuzz, a text shaping library.
+*
+* Permission is hereby granted, without written agreement and without
+* license or royalty fees, to use, copy, modify, and distribute this
+* software and its documentation for any purpose, provided that the
+* above copyright notice and the following two paragraphs appear in
+* all copies of this software.
+*
+* IN NO EVENT SHALL THE COPYRIGHT HOLDER BE LIABLE TO ANY PARTY FOR
+* DIRECT, INDIRECT, SPECIAL, INCIDENTAL, OR CONSEQUENTIAL DAMAGES
+* ARISING OUT OF THE USE OF THIS SOFTWARE AND ITS DOCUMENTATION, EVEN
+* IF THE COPYRIGHT HOLDER HAS BEEN ADVISED OF THE POSSIBILITY OF SUCH
+* DAMAGE.
+*
+* THE COPYRIGHT HOLDER SPECIFICALLY DISCLAIMS ANY WARRANTIES, INCLUDING,
+* BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND
+* FITNESS FOR A PARTICULAR PURPOSE.  THE SOFTWARE PROVIDED HEREUNDER IS
+* ON AN "AS IS" BASIS, AND THE COPYRIGHT HOLDER HAS NO OBLIGATION TO
+* PROVIDE MAINTENANCE, SUPPORT, UPDATES, ENHANCEMENTS, OR MODIFICATIONS.
+*
+* Google Author(s): Behdad Esfahbod
+*/
 
 #ifndef HB_OT_SHAPER_ARABIC_WIN1256_HH
 
 
 /*
- * The macros in the first part of this file are generic macros that can
- * be used to define the bytes for OpenType table data in code in a
- * readable manner.  We can move the macros to reside with their respective
- * struct types, but since we only use these to define one data table, the
- * Windows-1256 Arabic shaping table in this file, we keep them here.
- */
+* The macros in the first part of this file are generic macros that can
+* be used to define the bytes for OpenType table data in code in a
+* readable manner.  We can move the macros to reside with their respective
+* struct types, but since we only use these to define one data table, the
+* Windows-1256 Arabic shaping table in this file, we keep them here.
+*/
 
 
 /* First we measure, then we cut. */
@@ -68,16 +68,16 @@
 	OT_LABEL_START(Name)
 
 /* Whenever we receive an argument that is a list, it will expand to
- * contain commas.  That cannot be passed to another macro because the
- * commas will throw off the preprocessor.  The solution is to wrap
- * the passed-in argument in OT_LIST() before passing to the next macro.
- * Unfortunately this trick requires vararg macros. */
+* contain commas.  That cannot be passed to another macro because the
+* commas will throw off the preprocessor.  The solution is to wrap
+* the passed-in argument in OT_LIST() before passing to the next macro.
+* Unfortunately this trick requires vararg macros. */
 #define OT_LIST(...) __VA_ARGS__
 
 
 /*
- * Basic Types
- */
+* Basic Types
+*/
 
 #define OT_TAG(a,b,c,d) \
 	OT_UINT8(a) OT_UINT8(b) OT_UINT8(c) OT_UINT8(d)
@@ -106,8 +106,8 @@
 
 
 /*
- * Common Types
- */
+* Common Types
+*/
 
 #define OT_LOOKUP_FLAG_IGNORE_MARKS	0x08u
 
@@ -131,8 +131,8 @@
 
 
 /*
- * GSUB
- */
+* GSUB
+*/
 
 #define OT_LOOKUP_TYPE_SUBST_SINGLE	1u
 #define OT_LOOKUP_TYPE_SUBST_LIGATURE	4u
@@ -165,10 +165,10 @@
 	OT_UHEADLESSARRAY(Name##ComponentsArray, OT_LIST(Components))
 
 /*
- *
- * Start of Windows-1256 shaping table.
- *
- */
+*
+* Start of Windows-1256 shaping table.
+*
+*/
 
 /* Table name. */
 #define TABLE_NAME arabic_win1256_gsub_lookups
@@ -187,14 +187,14 @@
 
 
 /*
- * Table Start
- */
+* Table Start
+*/
 OT_TABLE_START
 
 
 /*
- * Manifest
- */
+* Manifest
+*/
 MANIFEST(
 	MANIFEST_LOOKUP(OT_TAG('r','l','i','g'), rligLookup)
 	MANIFEST_LOOKUP(OT_TAG('i','n','i','t'), initLookup)
@@ -204,8 +204,8 @@ MANIFEST(
 )
 
 /*
- * Lookups
- */
+* Lookups
+*/
 OT_LOOKUP(initLookup, OT_LOOKUP_TYPE_SUBST_SINGLE, OT_LOOKUP_FLAG_IGNORE_MARKS,
 	OT_OFFSET(initLookup, initmediSubLookup)
 	OT_OFFSET(initLookup, initSubLookup)
@@ -218,8 +218,8 @@ OT_LOOKUP(mediLookup, OT_LOOKUP_TYPE_SUBST_SINGLE, OT_LOOKUP_FLAG_IGNORE_MARKS,
 OT_LOOKUP(finaLookup, OT_LOOKUP_TYPE_SUBST_SINGLE, OT_LOOKUP_FLAG_IGNORE_MARKS,
 	OT_OFFSET(finaLookup, finaSubLookup)
 	/* We don't need this one currently as the sequence inherits masks
-	 * from the first item.  Just in case we change that in the future
-	 * to be smart about Arabic masks when ligating... */
+	* from the first item.  Just in case we change that in the future
+	* to be smart about Arabic masks when ligating... */
 	OT_OFFSET(finaLookup, medifinaLamAlefSubLookup)
 )
 OT_LOOKUP(rligLookup, OT_LOOKUP_TYPE_SUBST_LIGATURE, OT_LOOKUP_FLAG_IGNORE_MARKS,
@@ -230,8 +230,8 @@ OT_LOOKUP(rligMarksLookup, OT_LOOKUP_TYPE_SUBST_LIGATURE, 0,
 )
 
 /*
- * init/medi/fina forms
- */
+* init/medi/fina forms
+*/
 OT_SUBLOOKUP_SINGLE_SUBST_FORMAT2(initmediSubLookup,
 	G(198)	G(200)	G(201)	G(202)	G(203)	G(204)	G(205)	G(206)	G(211)
 	G(212)	G(213)	G(214)	G(223)	G(225)	G(227)	G(228)	G(236)	G(237),
@@ -258,8 +258,8 @@ OT_SUBLOOKUP_SINGLE_SUBST_FORMAT2(medifinaLamAlefSubLookup,
 )
 
 /*
- * Lam+Alef ligatures
- */
+* Lam+Alef ligatures
+*/
 OT_SUBLOOKUP_LIGATURE_SUBST_FORMAT1(lamAlefLigaturesSubLookup,
 	G(225),
 	OT_OFFSET(lamAlefLigaturesSubLookup, lamLigatureSet)
@@ -276,8 +276,8 @@ OT_LIGATURE(lamInitLigature3, G(194), G(180))
 OT_LIGATURE(lamInitLigature4, G(197), G(252))
 
 /*
- * Shadda ligatures
- */
+* Shadda ligatures
+*/
 OT_SUBLOOKUP_LIGATURE_SUBST_FORMAT1(shaddaLigaturesSubLookup,
 	G(248),
 	OT_OFFSET(shaddaLigaturesSubLookup, shaddaLigatureSet)
@@ -292,14 +292,14 @@ OT_LIGATURE(shaddaLigature2, G(245), G(173))
 OT_LIGATURE(shaddaLigature3, G(246), G(175))
 
 /*
- * Table end
- */
+* Table end
+*/
 OT_TABLE_END
 
 
 /*
- * Clean up
- */
+* Clean up
+*/
 
 #undef MANIFEST
 #undef MANIFEST_LOOKUP
@@ -336,8 +336,8 @@ OT_TABLE_END
 
 
 /*
- * Include a second time to get the table data...
- */
+* Include a second time to get the table data...
+*/
 #if 0
 #include "hb.hh" /* Make check-includes.sh happy. */
 #endif

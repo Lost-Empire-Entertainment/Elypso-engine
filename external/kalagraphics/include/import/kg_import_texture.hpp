@@ -17,53 +17,53 @@
 
 namespace KalaGraphics::Import
 {
-    using KalaHeaders::KalaMath::vec2;
+	using KalaHeaders::KalaMath::vec2;
 
-    using KalaGraphics::Core::KalaGraphicsRegistry;
+	using KalaGraphics::Core::KalaGraphicsRegistry;
 
-    using KalaGraphics::Graphics::TexturePixelFormat;
+	using KalaGraphics::Graphics::TexturePixelFormat;
 
-    using std::string;
-    using std::vector;
-    using std::filesystem::path;
+	using std::string;
+	using std::vector;
+	using std::filesystem::path;
 
-    struct ImportTextureData
-    {
-        vector<u8> pixelData{};
-        vec2 size{};
-        TexturePixelFormat pixelFormat = TexturePixelFormat::BASIC_R8G8B8A8;
-    };
+	struct ImportTextureData
+	{
+		vector<u8> pixelData{};
+		vec2 size{};
+		TexturePixelFormat pixelFormat = TexturePixelFormat::BASIC_R8G8B8A8;
+	};
 
-    class LIB_API ImportTexture
-    {
-    friend struct KalaGraphicsRegistry<ImportTexture>;
-    public:
-        KNODISCARD
+	class LIB_API ImportTexture
+	{
+	friend struct KalaGraphicsRegistry<ImportTexture>;
+	public:
+		KNODISCARD
 		static KalaGraphicsRegistry<ImportTexture>& GetRegistry();
 
-        //Import from path
-        KNODISCARD
+		//Import from path
+		KNODISCARD
 		static ImportTexture* Initialize(path&& texturePath);
 
-        //Import from raw png binary data
-        KNODISCARD
+		//Import from raw png binary data
+		KNODISCARD
 		static ImportTexture* Initialize(vector<u8>&& textureData);
 
-        KNODISCARD
+		KNODISCARD
 		u32 GetID() const;
 
-        KNODISCARD
+		KNODISCARD
 		const path& GetTexturePath() const;
-        KNODISCARD
+		KNODISCARD
 		const ImportTextureData& GetTextureData() const;
 
-        void Destroy();
-    private:
-        ~ImportTexture();
+		void Destroy();
+	private:
+		~ImportTexture();
 
-        u32 ID{};
+		u32 ID{};
 
-        path texturePath{};
-        ImportTextureData textureData{};
-    };
+		path texturePath{};
+		ImportTextureData textureData{};
+	};
 }

@@ -10,7 +10,7 @@ namespace GSUB_impl {
 
 template<typename Iterator>
 static void SingleSubst_serialize (hb_serialize_context_t *c,
-                                   Iterator it);
+									Iterator it);
 
 }
 }

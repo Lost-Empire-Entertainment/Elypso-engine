@@ -68,203 +68,203 @@ using VkCommandBuffer = VkCommandBuffer_T*;
 
 namespace KalaGraphics::Graphics
 {
-    using KalaHeaders::KalaMath::vec2;
+	using KalaHeaders::KalaMath::vec2;
 
-    using KalaHeaders::KalaKeyStandards::KeyboardButton;
-    using KalaHeaders::KalaKeyStandards::MouseButton;
+	using KalaHeaders::KalaKeyStandards::KeyboardButton;
+	using KalaHeaders::KalaKeyStandards::MouseButton;
 
-    using KalaGraphics::Core::KalaGraphicsRegistry;
+	using KalaGraphics::Core::KalaGraphicsRegistry;
 
-    using std::string;
-    using std::string_view;
-    using std::vector;
-    using std::array;
-    using std::function;
+	using std::string;
+	using std::string_view;
+	using std::vector;
+	using std::array;
+	using std::function;
 
-    static constexpr u8 MAX_FRAMES_IN_FLIGHT = 2;
+	static constexpr u8 MAX_FRAMES_IN_FLIGHT = 2;
 
-    //Max total descriptor sets this pool can allocate at once,
-    //shared across every Mesh, Camera and Texture descriptor set
-    static constexpr u32 MAX_DESCRIPTOR_SETS = 4096;
+	//Max total descriptor sets this pool can allocate at once,
+	//shared across every Mesh, Camera and Texture descriptor set
+	static constexpr u32 MAX_DESCRIPTOR_SETS = 4096;
 
-    //Mesh matrix UBO + camera matrix UBO
-    static constexpr u32 MAX_UNIFORM_BUFFER_DESCRIPTORS = 2048;
-    //Texture sampler bindings
-    static constexpr u32 MAX_COMBINED_IMAGE_SAMPLER_DESCRIPTORS = 2048;
-    //For future compute/SSBO-based features
-    static constexpr u32 MAX_STORAGE_BUFFER_DESCRIPTORS = 2048;
-    //For future bindless-style setups
-    static constexpr u32 MAX_SAMPLER_DESCRIPTORS = 64;
+	//Mesh matrix UBO + camera matrix UBO
+	static constexpr u32 MAX_UNIFORM_BUFFER_DESCRIPTORS = 2048;
+	//Texture sampler bindings
+	static constexpr u32 MAX_COMBINED_IMAGE_SAMPLER_DESCRIPTORS = 2048;
+	//For future compute/SSBO-based features
+	static constexpr u32 MAX_STORAGE_BUFFER_DESCRIPTORS = 2048;
+	//For future bindless-style setups
+	static constexpr u32 MAX_SAMPLER_DESCRIPTORS = 64;
 
-    enum class Severity
-    {
-        INFO,
-        WARNING,
-        FATAL
-    };
-
-    enum class VSyncState
+	enum class Severity
 	{
-        //Uncapped framerates, no waiting, causes tearing (immediate)
-        OFF,
-        //Frames synced to display refresh rate to prevent stuttering,
-        //can cause tearing (fifo_relaxed, fifo as fallback)
-        ADAPTIVE,
-        //Lowest latency, no tearing (mailbox, fifo_relaxed/fifo as fallback)
-        TRIPLE_BUFFERED
+		INFO,
+		WARNING,
+		FATAL
 	};
 
-    struct LIB_API GraphicsContextData
-    {
-        u32 windowID{};
+	enum class VSyncState
+	{
+		//Uncapped framerates, no waiting, causes tearing (immediate)
+		OFF,
+		//Frames synced to display refresh rate to prevent stuttering,
+		//can cause tearing (fifo_relaxed, fifo as fallback)
+		ADAPTIVE,
+		//Lowest latency, no tearing (mailbox, fifo_relaxed/fifo as fallback)
+		TRIPLE_BUFFERED
+	};
+
+	struct LIB_API GraphicsContextData
+	{
+		u32 windowID{};
 
 #if defined(KWIN_ANY)
-        uintptr_t context_window{};
+		uintptr_t context_window{};
 #else
-        uintptr_t context_display{};
-        uintptr_t context_window{};
+		uintptr_t context_display{};
+		uintptr_t context_window{};
 #endif
 
-        VkSurfaceKHR context_vk_surface{};
-    };
+		VkSurfaceKHR context_vk_surface{};
+	};
 
-    class LIB_API GraphicsContext
-    {
-    friend class HitTest;
-    friend class Viewport;
-    friend class Shader;
-    friend class Camera;
-    friend class Texture;
-    friend class Mesh;
-    friend struct KalaGraphicsRegistry<GraphicsContext>;
-    public:
-        KNODISCARD
+	class LIB_API GraphicsContext
+	{
+	friend class HitTest;
+	friend class Viewport;
+	friend class Shader;
+	friend class Camera;
+	friend class Texture;
+	friend class Mesh;
+	friend struct KalaGraphicsRegistry<GraphicsContext>;
+	public:
+		KNODISCARD
 		static KalaGraphicsRegistry<GraphicsContext>& GetRegistry();
 
-        //Close the program, this close function is useful for
-        //printing the VkResult error type that occured so it can be logged
-        static void ForceClose(
-            string_view title,
-            string_view reason,
-            int result);
+		//Close the program, this close function is useful for
+		//printing the VkResult error type that occured so it can be logged
+		static void ForceClose(
+			string_view title,
+			string_view reason,
+			int result);
 
-        KNODISCARD
+		KNODISCARD
 		static bool IsVerboseLoggingEnabled();
-        static void SetVerboseLoggingState(bool state);
+		static void SetVerboseLoggingState(bool state);
 
-        KNODISCARD
+		KNODISCARD
 		static string GetVkResultMessage(int result);
-        KNODISCARD
+		KNODISCARD
 		static Severity GetVkResultSeverity(int result);
 
-        static u32 GetModifierChar();
-        static void SetModifierChar(u32 newValue);
+		static u32 GetModifierChar();
+		static void SetModifierChar(u32 newValue);
 
-        static bool GetBackspaceState();
-        static void SetBackspaceState(bool newValue);
+		static bool GetBackspaceState();
+		static void SetBackspaceState(bool newValue);
 
-        static bool GetTabState();
-        static void SetTabState(bool newValue);
+		static bool GetTabState();
+		static void SetTabState(bool newValue);
 
-        static bool GetLeftArrowState();
-        static void SetLeftArrowState(bool newValue);
+		static bool GetLeftArrowState();
+		static void SetLeftArrowState(bool newValue);
 
-        static bool GetRightArrowState();
-        static void SetRightArrowState(bool newValue);
+		static bool GetRightArrowState();
+		static void SetRightArrowState(bool newValue);
 
-        static bool GetUpArrowState();
-        static void SetUpArrowState(bool newValue);
+		static bool GetUpArrowState();
+		static void SetUpArrowState(bool newValue);
 
-        static bool GetDownArrowState();
-        static void SetDownArrowState(bool newValue);
+		static bool GetDownArrowState();
+		static void SetDownArrowState(bool newValue);
 
-        static const vector<KeyboardButton>& GetHeldKeys();
-        static void SetHeldKeys(const vector<KeyboardButton>& newValue);
+		static const vector<KeyboardButton>& GetHeldKeys();
+		static void SetHeldKeys(const vector<KeyboardButton>& newValue);
 
-        static const vector<KeyboardButton>& GetPressedKeys();
-        static void SetPressedKeys(const vector<KeyboardButton>& newValue);
+		static const vector<KeyboardButton>& GetPressedKeys();
+		static void SetPressedKeys(const vector<KeyboardButton>& newValue);
 
-        static const vector<KeyboardButton>& GetReleasedKeys();
-        static void SetReleasedKeys(const vector<KeyboardButton>& newValue);
+		static const vector<KeyboardButton>& GetReleasedKeys();
+		static void SetReleasedKeys(const vector<KeyboardButton>& newValue);
 
-        static const vector<MouseButton>& GetHeldMouseButtons();
-        static void SetHeldMouseButtons(const vector<MouseButton>& newValue);
+		static const vector<MouseButton>& GetHeldMouseButtons();
+		static void SetHeldMouseButtons(const vector<MouseButton>& newValue);
 
-        static const vector<MouseButton>& GetPressedMouseButtons();
-        static void SetPressedMouseButtons(const vector<MouseButton>& newValue);
+		static const vector<MouseButton>& GetPressedMouseButtons();
+		static void SetPressedMouseButtons(const vector<MouseButton>& newValue);
 
-        static const vector<MouseButton>& GetReleasedMouseButtons();
-        static void SetReleasedMouseButtons(const vector<MouseButton>& newValue);
+		static const vector<MouseButton>& GetReleasedMouseButtons();
+		static void SetReleasedMouseButtons(const vector<MouseButton>& newValue);
 
-        static const vector<MouseButton>& GetDoubleClickedMouseButtons();
-        static void SetDoubleClickedMouseButtons(const vector<MouseButton>& newValue);
+		static const vector<MouseButton>& GetDoubleClickedMouseButtons();
+		static void SetDoubleClickedMouseButtons(const vector<MouseButton>& newValue);
 
-        static const vector<MouseButton>& GetDraggingMouseButtons();
-        static void SetDraggingMouseButtons(const vector<MouseButton>& newValue);
+		static const vector<MouseButton>& GetDraggingMouseButtons();
+		static void SetDraggingMouseButtons(const vector<MouseButton>& newValue);
 
-        static f32 GetScrollWheelDelta();
-        static void SetScrollWheelDelta(f32 newValue);
+		static f32 GetScrollWheelDelta();
+		static void SetScrollWheelDelta(f32 newValue);
 
-        //Global one-time Vulkan 1.4 device init,
-        //needs to be called before per-window Vulkan init
-        static void Initialize(VkInstance vkInstance);
-        KNODISCARD
+		//Global one-time Vulkan 1.4 device init,
+		//needs to be called before per-window Vulkan init
+		static void Initialize(VkInstance vkInstance);
+		KNODISCARD
 		static bool IsInitialized();
 
-        //What happens BEFORE KalaGraphics hit testing and graphics context logic
-        static void EarlyUpdate(const function<void()>& globalEarlyUpdate = {});
+		//What happens BEFORE KalaGraphics hit testing and graphics context logic
+		static void EarlyUpdate(const function<void()>& globalEarlyUpdate = {});
 
 		//What happens IN BETWEEN KalaGraphics hit testing and graphics context logic
-        static void Update(const function<void()>& globalUpdate = {});
+		static void Update(const function<void()>& globalUpdate = {});
 
-        //What happens AFTER KalaGraphics hit testing and graphics context logic
-        static void LateUpdate(const function<void()>& globalLateUpdate = {});
+		//What happens AFTER KalaGraphics hit testing and graphics context logic
+		static void LateUpdate(const function<void()>& globalLateUpdate = {});
 
-        //Initialize a per-window Vulkan context, creates the swapchain logic,
-        //always internally initalizes a root viewport so each graphics context has a surface ready to be drawn onto
-        KNODISCARD
+		//Initialize a per-window Vulkan context, creates the swapchain logic,
+		//always internally initalizes a root viewport so each graphics context has a surface ready to be drawn onto
+		KNODISCARD
 		static GraphicsContext* InitializeInstance(GraphicsContextData&& context);
 
-        KNODISCARD
+		KNODISCARD
 		u32 GetID() const;
-        KNODISCARD
-        u32 GetHitTestID() const;
+		KNODISCARD
+		u32 GetHitTestID() const;
 
-        KNODISCARD
-        u32 GetRootViewportID() const;
-        KNODISCARD
+		KNODISCARD
+		u32 GetRootViewportID() const;
+		KNODISCARD
 		const vector<u32>& GetExtraViewportIDs() const;
 
-        KNODISCARD
+		KNODISCARD
 		VSyncState GetVSyncState() const;
-        void SetVSyncState(VSyncState newValue);
+		void SetVSyncState(VSyncState newValue);
 
-        //Get current Windows/X11 window true window size,
-        //this is also used as VkExtent
-        KNODISCARD
+		//Get current Windows/X11 window true window size,
+		//this is also used as VkExtent
+		KNODISCARD
 		vec2 GetRenderSize() const;
-    
-        KNODISCARD
+	
+		KNODISCARD
 		const GraphicsContextData& GetGraphicsContextData() const;
 
-        //Full update call for this context, do not call manually every frame,
-        //it is already called internally every frame, exposed for moments where
-        //calling more than once per frame is necessary,
-        //returns true if it recreated the swapchain
-        KNODISCARD
-        bool _UpdateInstance();
+		//Full update call for this context, do not call manually every frame,
+		//it is already called internally every frame, exposed for moments where
+		//calling more than once per frame is necessary,
+		//returns true if it recreated the swapchain
+		KNODISCARD
+		bool _UpdateInstance();
 
-        //Do not call once per frame, only call alongside _UpdateInstance
-        //if _UpdateInstance needs to be called more than once per frame 
-        void _RecreateSwapchain();
+		//Do not call once per frame, only call alongside _UpdateInstance
+		//if _UpdateInstance needs to be called more than once per frame 
+		void _RecreateSwapchain();
 
-        //Cheap, can be called as much as you like,
-        //asks if recreateswapchain has already been called,
-        //if it has then this is ignored and reset at the end of the frame
-        void RequestRecreateSwapchain();
+		//Cheap, can be called as much as you like,
+		//asks if recreateswapchain has already been called,
+		//if it has then this is ignored and reset at the end of the frame
+		void RequestRecreateSwapchain();
 
-        vec2 GetMousePos(bool yReversed);
-        void SetMousePos(vec2 pos);
+		vec2 GetMousePos(bool yReversed);
+		void SetMousePos(vec2 pos);
 
 		//What happens before per-context logic
 		//but after global early update
@@ -275,80 +275,80 @@ namespace KalaGraphics::Graphics
 		//What happens after global update but before global late update
 		void SetLateUpdateCallback(function<void()>&& newValue);
 
-        void Destroy();
-    private:
-        ~GraphicsContext();
+		void Destroy();
+	private:
+		~GraphicsContext();
 
-        KNODISCARD
+		KNODISCARD
 		static VkInstance GetInstance();
 
-        KNODISCARD
+		KNODISCARD
 		static VkPhysicalDevice GetPhysicalDevice();
-        KNODISCARD
+		KNODISCARD
 		static VkDevice GetLogicalDevice();
-        KNODISCARD
+		KNODISCARD
 		static VmaAllocator GetVmaAllocator();
-        KNODISCARD
+		KNODISCARD
 		static VkDescriptorPool GetDescriptorPool();        
 
-        KNODISCARD
+		KNODISCARD
 		static u32 GetDefaultColorFormat();
-        KNODISCARD
+		KNODISCARD
 		static u32 GetDefaultDepthFormat();
 
-        void InitializeVulkanContext();
+		void InitializeVulkanContext();
 
-        //Create and use a single time command buffer for a small batch of operations
-        KNODISCARD
+		//Create and use a single time command buffer for a small batch of operations
+		KNODISCARD
 		VkCommandBuffer BeginSingleTimeCommands();
-        //Destroy and stop using the created command buffer
-        void EndSingleTimeCommands(VkCommandBuffer vkCommandBuffer);
+		//Destroy and stop using the created command buffer
+		void EndSingleTimeCommands(VkCommandBuffer vkCommandBuffer);
 
-        void SortViewports();
+		void SortViewports();
 
-        void HandleResult(
-            i32 result,
-            const string& reason);
+		void HandleResult(
+			i32 result,
+			const string& reason);
 
-        u32 ID{};
-        u32 hitTestID{};
-        u32 rootViewportID{};
+		u32 ID{};
+		u32 hitTestID{};
+		u32 rootViewportID{};
 
-        bool isViewportSortDirty{};
+		bool isViewportSortDirty{};
 
-        bool requestedSwapchainRecreation{};
-        bool swapchainWasRecreated{};
+		bool requestedSwapchainRecreation{};
+		bool swapchainWasRecreated{};
 
-        //viewports that use this graphics context
-        vector<u32> extraViewportIDs{};
+		//viewports that use this graphics context
+		vector<u32> extraViewportIDs{};
 
-        VSyncState vsyncState = VSyncState::TRIPLE_BUFFERED;
+		VSyncState vsyncState = VSyncState::TRIPLE_BUFFERED;
 
-        GraphicsContextData contextData{};
+		GraphicsContextData contextData{};
 
-        size_t currentFrame{};
+		size_t currentFrame{};
 
-        vec2 oldRenderSize{};
-        vec2 renderSize{};
+		vec2 oldRenderSize{};
+		vec2 renderSize{};
 
-        vec2 mousePos = -1;
+		vec2 mousePos = -1;
 
 		function<void()> earlyUpdateCallback{};
 		function<void()> updateCallback{};
 		function<void()> lateUpdateCallback{};
 
-        VkSwapchainKHR swapchain{};
-        u32 swapchainFormat{};
-        vector<VkFence> swapchainImagesInFlight{};
-        vector<VkImage> swapchainImages{};
-        vector<VkImageView> swapchainImageViews{};
-        VkImage depthImage{};
-        VmaAllocation depthAllocation{};
-        VkImageView depthImageView{};
-        array<VkSemaphore, MAX_FRAMES_IN_FLIGHT> availableSemaphores{};
-        vector<VkSemaphore> renderFinishedSemaphores{};
-        VkCommandPool commandPool{};
-        array<VkFence, MAX_FRAMES_IN_FLIGHT> inFlightFences{};
-        array<VkCommandBuffer, MAX_FRAMES_IN_FLIGHT> commandBuffers{};
-    };
+		VkSwapchainKHR swapchain{};
+		u32 swapchainFormat{};
+		vector<VkFence> swapchainImagesInFlight{};
+		vector<VkImage> swapchainImages{};
+		vector<VkImageView> swapchainImageViews{};
+		VkImage depthImage{};
+		VmaAllocation depthAllocation{};
+		VkImageView depthImageView{};
+		array<VkSemaphore, MAX_FRAMES_IN_FLIGHT> availableSemaphores{};
+		vector<VkSemaphore> renderFinishedSemaphores{};
+		VkCommandPool commandPool{};
+		array<VkFence, MAX_FRAMES_IN_FLIGHT> inFlightFences{};
+		array<VkCommandBuffer, MAX_FRAMES_IN_FLIGHT> commandBuffers{};
+	};
 }

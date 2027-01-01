@@ -12,57 +12,57 @@
 
 namespace KalaGraphics::Widgets
 {
-    using KalaGraphics::Core::KalaGraphicsRegistry;
+	using KalaGraphics::Core::KalaGraphicsRegistry;
 
-    using std::vector;
-    using std::string;
+	using std::vector;
+	using std::string;
 
-    enum class ClipType
-    {
-        //No restrictions, draw outside/inside the clip area
-        FREE,
-        //Cannot draw past/into the clip area
-        BOUNDS
-    };
+	enum class ClipType
+	{
+		//No restrictions, draw outside/inside the clip area
+		FREE,
+		//Cannot draw past/into the clip area
+		BOUNDS
+	};
 
-    class LIB_API ClipArea
-    {
-    friend struct KalaGraphicsRegistry<ClipArea>;
-    public:
-        KNODISCARD
+	class LIB_API ClipArea
+	{
+	friend struct KalaGraphicsRegistry<ClipArea>;
+	public:
+		KNODISCARD
 		static KalaGraphicsRegistry<ClipArea>& GetRegistry();
 
-        KNODISCARD
-        static ClipArea* Initialize();
+		KNODISCARD
+		static ClipArea* Initialize();
 
-        KNODISCARD
-        u32 GetID() const;
-        KNODISCARD
-        u32 GetShaderID() const;
-        KNODISCARD
-        u32 GetMeshID() const;
+		KNODISCARD
+		u32 GetID() const;
+		KNODISCARD
+		u32 GetShaderID() const;
+		KNODISCARD
+		u32 GetMeshID() const;
 
-        KNODISCARD
-        ClipType GetClipType() const;
-        void SetClipType(ClipType newValue);
+		KNODISCARD
+		ClipType GetClipType() const;
+		void SetClipType(ClipType newValue);
 
-        KNODISCARD
-        bool IsReversed() const;
-        //If true, then this clip area doesn't allow to draw inside its area,
-        //otherwise it doesn't allow to draw outside its area
-        void SetReverseState(bool newValue);
-    
-        void Destroy();
-    private:
-        ~ClipArea();
+		KNODISCARD
+		bool IsReversed() const;
+		//If true, then this clip area doesn't allow to draw inside its area,
+		//otherwise it doesn't allow to draw outside its area
+		void SetReverseState(bool newValue);
+	
+		void Destroy();
+	private:
+		~ClipArea();
 
-        u32 ID{};
-        u32 shaderID{};
-        u32 textureID{};
-        u32 meshID{};
+		u32 ID{};
+		u32 shaderID{};
+		u32 textureID{};
+		u32 meshID{};
 
-        ClipType clipType{};
+		ClipType clipType{};
 
-        bool reversed{};
-    };
+		bool reversed{};
+	};
 }

@@ -1,30 +1,30 @@
 /*
- * Copyright © 2007,2008,2009  Red Hat, Inc.
- * Copyright © 2011,2012  Google, Inc.
- *
- *  This is part of HarfBuzz, a text shaping library.
- *
- * Permission is hereby granted, without written agreement and without
- * license or royalty fees, to use, copy, modify, and distribute this
- * software and its documentation for any purpose, provided that the
- * above copyright notice and the following two paragraphs appear in
- * all copies of this software.
- *
- * IN NO EVENT SHALL THE COPYRIGHT HOLDER BE LIABLE TO ANY PARTY FOR
- * DIRECT, INDIRECT, SPECIAL, INCIDENTAL, OR CONSEQUENTIAL DAMAGES
- * ARISING OUT OF THE USE OF THIS SOFTWARE AND ITS DOCUMENTATION, EVEN
- * IF THE COPYRIGHT HOLDER HAS BEEN ADVISED OF THE POSSIBILITY OF SUCH
- * DAMAGE.
- *
- * THE COPYRIGHT HOLDER SPECIFICALLY DISCLAIMS ANY WARRANTIES, INCLUDING,
- * BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND
- * FITNESS FOR A PARTICULAR PURPOSE.  THE SOFTWARE PROVIDED HEREUNDER IS
- * ON AN "AS IS" BASIS, AND THE COPYRIGHT HOLDER HAS NO OBLIGATION TO
- * PROVIDE MAINTENANCE, SUPPORT, UPDATES, ENHANCEMENTS, OR MODIFICATIONS.
- *
- * Red Hat Author(s): Behdad Esfahbod
- * Google Author(s): Behdad Esfahbod
- */
+* Copyright © 2007,2008,2009  Red Hat, Inc.
+* Copyright © 2011,2012  Google, Inc.
+*
+*  This is part of HarfBuzz, a text shaping library.
+*
+* Permission is hereby granted, without written agreement and without
+* license or royalty fees, to use, copy, modify, and distribute this
+* software and its documentation for any purpose, provided that the
+* above copyright notice and the following two paragraphs appear in
+* all copies of this software.
+*
+* IN NO EVENT SHALL THE COPYRIGHT HOLDER BE LIABLE TO ANY PARTY FOR
+* DIRECT, INDIRECT, SPECIAL, INCIDENTAL, OR CONSEQUENTIAL DAMAGES
+* ARISING OUT OF THE USE OF THIS SOFTWARE AND ITS DOCUMENTATION, EVEN
+* IF THE COPYRIGHT HOLDER HAS BEEN ADVISED OF THE POSSIBILITY OF SUCH
+* DAMAGE.
+*
+* THE COPYRIGHT HOLDER SPECIFICALLY DISCLAIMS ANY WARRANTIES, INCLUDING,
+* BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND
+* FITNESS FOR A PARTICULAR PURPOSE.  THE SOFTWARE PROVIDED HEREUNDER IS
+* ON AN "AS IS" BASIS, AND THE COPYRIGHT HOLDER HAS NO OBLIGATION TO
+* PROVIDE MAINTENANCE, SUPPORT, UPDATES, ENHANCEMENTS, OR MODIFICATIONS.
+*
+* Red Hat Author(s): Behdad Esfahbod
+* Google Author(s): Behdad Esfahbod
+*/
 
 #ifndef HB_HH
 #define HB_HH
@@ -35,15 +35,15 @@
 #endif
 #if defined(__GNUC__) || defined(__clang__)
 /* Rules:
- *
- * - All pragmas are declared GCC even if they are clang ones.  Otherwise GCC
- *   nags, even though we instruct it to ignore -Wunknown-pragmas. ¯\_(ツ)_/¯
- *
- * - Within each category, keep sorted.
- *
- * - Warnings whose scope can be expanded in future compiler versions shall
- *   be declared as "warning".  Otherwise, either ignored or error.
- */
+*
+* - All pragmas are declared GCC even if they are clang ones.  Otherwise GCC
+*   nags, even though we instruct it to ignore -Wunknown-pragmas. ¯\_(ツ)_/¯
+*
+* - Within each category, keep sorted.
+*
+* - Warnings whose scope can be expanded in future compiler versions shall
+*   be declared as "warning".  Otherwise, either ignored or error.
+*/
 
 /* Setup.  Don't sort order within this category. */
 #ifndef HB_NO_PRAGMA_GCC_DIAGNOSTIC_WARNING
@@ -163,10 +163,10 @@
 
 
 /*
- * Following added based on what AC_USE_SYSTEM_EXTENSIONS adds to
- * config.h.in.  Copied here for the convenience of those embedding
- * HarfBuzz and not using our build system.
- */
+* Following added based on what AC_USE_SYSTEM_EXTENSIONS adds to
+* config.h.in.  Copied here for the convenience of those embedding
+* HarfBuzz and not using our build system.
+*/
 /* Enable extensions on AIX 3, Interix.  */
 #ifndef _ALL_SOURCE
 # define _ALL_SOURCE 1
@@ -244,8 +244,8 @@
 
 
 /*
- * Compiler attributes
- */
+* Compiler attributes
+*/
 
 // gcc 10 has __has_builtin but not earlier versions. Sanction any gcc >= 5
 // clang defines it so no need.
@@ -289,10 +289,10 @@
 # if !defined(HB_NO_VISIBILITY) && !defined(__MINGW32__) && !defined(__CYGWIN__) && !defined(_MSC_VER) && !defined(__SUNPRO_CC)
 #  define HB_INTERNAL __attribute__((__visibility__("hidden")))
 # elif defined(__MINGW32__)
-   /* We use -export-symbols on mingw32, since it does not support visibility attributes. */
+	/* We use -export-symbols on mingw32, since it does not support visibility attributes. */
 #  define HB_INTERNAL
 # elif defined (_MSC_VER) && defined (HB_DLL_EXPORT)
-   /* We do not try to export internal symbols on Visual Studio */
+	/* We do not try to export internal symbols on Visual Studio */
 #  define HB_INTERNAL
 #else
 #  define HB_INTERNAL
@@ -341,32 +341,32 @@
 #endif
 
 /*
- * Borrowed from https://bugzilla.mozilla.org/show_bug.cgi?id=1215411
- * HB_FALLTHROUGH is an annotation to suppress compiler warnings about switch
- * cases that fall through without a break or return statement. HB_FALLTHROUGH
- * is only needed on cases that have code:
- *
- * switch (foo) {
- *   case 1: // These cases have no code. No fallthrough annotations are needed.
- *   case 2:
- *   case 3:
- *     foo = 4; // This case has code, so a fallthrough annotation is needed:
- *     HB_FALLTHROUGH;
- *   default:
- *     return foo;
- * }
- */
+* Borrowed from https://bugzilla.mozilla.org/show_bug.cgi?id=1215411
+* HB_FALLTHROUGH is an annotation to suppress compiler warnings about switch
+* cases that fall through without a break or return statement. HB_FALLTHROUGH
+* is only needed on cases that have code:
+*
+* switch (foo) {
+*   case 1: // These cases have no code. No fallthrough annotations are needed.
+*   case 2:
+*   case 3:
+*     foo = 4; // This case has code, so a fallthrough annotation is needed:
+*     HB_FALLTHROUGH;
+*   default:
+*     return foo;
+* }
+*/
 #if defined(__clang__) && __cplusplus >= 201103L
-   /* clang's fallthrough annotations are only available starting in C++11. */
+	/* clang's fallthrough annotations are only available starting in C++11. */
 #  define HB_FALLTHROUGH [[clang::fallthrough]]
 #elif defined(__GNUC__) && (__GNUC__ >= 7)
-   /* GNU fallthrough attribute is available from GCC7 */
+	/* GNU fallthrough attribute is available from GCC7 */
 #  define HB_FALLTHROUGH __attribute__((fallthrough))
 #elif defined(_MSC_VER)
-   /*
-    * MSVC's __fallthrough annotations are checked by /analyze (Code Analysis):
-    * https://msdn.microsoft.com/en-us/library/ms235402%28VS.80%29.aspx
-    */
+	/*
+	* MSVC's __fallthrough annotations are checked by /analyze (Code Analysis):
+	* https://msdn.microsoft.com/en-us/library/ms235402%28VS.80%29.aspx
+	*/
 #  include <sal.h>
 #  define HB_FALLTHROUGH __fallthrough
 #else
@@ -392,9 +392,9 @@
 #endif
 
 #ifdef _WIN32
-   /* We need Windows Vista for both Uniscribe backend and for
-    * MemoryBarrier.  We don't support compiling on Windows XP,
-    * though we run on it fine. */
+	/* We need Windows Vista for both Uniscribe backend and for
+	* MemoryBarrier.  We don't support compiling on Windows XP,
+	* though we run on it fine. */
 #  if defined(_WIN32_WINNT) && _WIN32_WINNT < 0x0600
 #    undef _WIN32_WINNT
 #  endif
@@ -411,7 +411,7 @@
 #  endif
 
 #  if defined(_WIN32_WCE)
-     /* Some things not defined on Windows CE. */
+	/* Some things not defined on Windows CE. */
 #    define vsnprintf _vsnprintf
 #    ifndef HB_NO_GETENV
 #      define HB_NO_GETENV
@@ -447,8 +447,8 @@ static int HB_UNUSED _hb_errno = 0;
 
 #if defined(HAVE_ATEXIT) && !defined(HB_USE_ATEXIT)
 /* atexit() is only safe to be called from shared libraries on certain
- * platforms.  Whitelist.
- * https://bugs.freedesktop.org/show_bug.cgi?id=82246 */
+* platforms.  Whitelist.
+* https://bugs.freedesktop.org/show_bug.cgi?id=82246 */
 #  if defined(__linux) && defined(__GLIBC_PREREQ)
 #    if __GLIBC_PREREQ(2,3)
 /* From atexit() manpage, it's safe with glibc 2.2.3 on Linux. */
@@ -456,21 +456,21 @@ static int HB_UNUSED _hb_errno = 0;
 #    endif
 #  elif defined(_MSC_VER) || defined(__MINGW32__)
 /* For MSVC:
- * https://msdn.microsoft.com/en-us/library/tze57ck3.aspx
- * https://msdn.microsoft.com/en-us/library/zk17ww08.aspx
- * mingw32 headers say atexit is safe to use in shared libraries.
- */
+* https://msdn.microsoft.com/en-us/library/tze57ck3.aspx
+* https://msdn.microsoft.com/en-us/library/zk17ww08.aspx
+* mingw32 headers say atexit is safe to use in shared libraries.
+*/
 #    define HB_USE_ATEXIT 1
 #  elif defined(__ANDROID__)
 /* This is available since Android NKD r8 or r8b:
- * https://issuetracker.google.com/code/p/android/issues/detail?id=6455
- */
+* https://issuetracker.google.com/code/p/android/issues/detail?id=6455
+*/
 #    define HB_USE_ATEXIT 1
 #  elif defined(__APPLE__)
 /* For macOS and related platforms, the atexit man page indicates
- * that it will be invoked when the library is unloaded, not only
- * at application exit.
- */
+* that it will be invoked when the library is unloaded, not only
+* at application exit.
+*/
 #    define HB_USE_ATEXIT 1
 #  endif
 #endif /* defined(HAVE_ATEXIT) && !defined(HB_USE_ATEXIT) */
@@ -487,7 +487,7 @@ static int HB_UNUSED _hb_errno = 0;
 #  ifdef HAVE_ATEXIT
 #    define hb_atexit atexit
 #  else
-     template <void (*function) (void)> struct hb_atexit_t { ~hb_atexit_t () { function (); } };
+	template <void (*function) (void)> struct hb_atexit_t { ~hb_atexit_t () { function (); } };
 #    define hb_atexit(f) static hb_atexit_t<f> _hb_atexit_##__LINE__
 #  endif
 #endif
@@ -561,8 +561,8 @@ extern "C" void  hb_free_impl(void *ptr);
 
 
 /* Headers we include for everyone.  Keep topologically sorted by dependency.
- * They express dependency amongst themselves, but no other file should include
- * them directly.*/
+* They express dependency amongst themselves, but no other file should include
+* them directly.*/
 #include "hb-limits.hh"
 #include "hb-cplusplus.hh"
 #include "hb-meta.hh"
@@ -579,14 +579,14 @@ extern "C" void  hb_free_impl(void *ptr);
 
 
 /* Library-internal alias for hb::unique_ptr defined in hb-cplusplus.hh.
- * Unique-ownership RAII wrapper around an HB object; destroys on scope exit
- * via the type's hb_*_destroy() function.  Usage: hb_unique_ptr_t<hb_blob_t>.
- * Matches the hb_*_t naming used elsewhere in internal code. */
+* Unique-ownership RAII wrapper around an HB object; destroys on scope exit
+* via the type's hb_*_destroy() function.  Usage: hb_unique_ptr_t<hb_blob_t>.
+* Matches the hb_*_t naming used elsewhere in internal code. */
 template <typename T> using hb_unique_ptr_t = hb::unique_ptr<T>;
 
 
 /* Our src/test-*.cc use hb_assert(), such that it's not compiled out under NDEBUG.
- * https://github.com/harfbuzz/harfbuzz/issues/5418 */
+* https://github.com/harfbuzz/harfbuzz/issues/5418 */
 #define hb_always_assert(x) \
 	HB_STMT_START { \
 	  if (!(x)) { fprintf(stderr, "Assertion failed: %s, at %s:%d\n", #x, __FILE__, __LINE__); abort(); } \

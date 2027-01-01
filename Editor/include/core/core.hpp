@@ -19,48 +19,48 @@
 
 namespace ElypsoEditor::Core
 {
-    using KalaWindow::Core::Input;
-    using KalaWindow::Graphics::ProcessWindow;
-    using KalaGraphics::Graphics::GraphicsContext;
-    using KalaGraphics::Graphics::Viewport;
-    using KalaGraphics::Graphics::Shader;
-    using KalaGraphics::Graphics::Material;
-    using KalaGraphics::Graphics::Camera;
+	using KalaWindow::Core::Input;
+	using KalaWindow::Graphics::ProcessWindow;
+	using KalaGraphics::Graphics::GraphicsContext;
+	using KalaGraphics::Graphics::Viewport;
+	using KalaGraphics::Graphics::Shader;
+	using KalaGraphics::Graphics::Material;
+	using KalaGraphics::Graphics::Camera;
 
-    using std::string;
-    using std::array;
-    using std::filesystem::path;
+	using std::string;
+	using std::array;
+	using std::filesystem::path;
 
-    class LIB_API ElypsoEditorCore
-    {
-    public:
-        KNODISCARD
-        static bool IsInitialized();
-        static void Initialize();
+	class LIB_API ElypsoEditorCore
+	{
+	public:
+		KNODISCARD
+		static bool IsInitialized();
+		static void Initialize();
 
-        KNODISCARD
-        static ProcessWindow* GetProcessWindow();
-        KNODISCARD
-        static Input* GetInput();
+		KNODISCARD
+		static ProcessWindow* GetProcessWindow();
+		KNODISCARD
+		static Input* GetInput();
 
-        KNODISCARD
-        static GraphicsContext* GetGraphicsContext();
-        KNODISCARD
-        static Viewport* GetViewport();
-        KNODISCARD
-        static Shader* Get3DShader();
-        KNODISCARD
-        static Shader* Get2DShader();
-        KNODISCARD
-        static Material* GetUnlitMaterial();
-        KNODISCARD
-        static Material* GetRectMaterial();
-        KNODISCARD
-        static Material* GetFontMaterial();
-        KNODISCARD
-        static Camera* GetCamera();
+		KNODISCARD
+		static GraphicsContext* GetGraphicsContext();
+		KNODISCARD
+		static Viewport* GetViewport();
+		KNODISCARD
+		static Shader* Get3DShader();
+		KNODISCARD
+		static Shader* Get2DShader();
+		KNODISCARD
+		static Material* GetUnlitMaterial();
+		KNODISCARD
+		static Material* GetRectMaterial();
+		KNODISCARD
+		static Material* GetFontMaterial();
+		KNODISCARD
+		static Camera* GetCamera();
 
-        KNODISCARD
-        static array<string, 4> GetFPS();
-    };
+		KNODISCARD
+		static array<string, 4> GetFPS();
+	};
 }

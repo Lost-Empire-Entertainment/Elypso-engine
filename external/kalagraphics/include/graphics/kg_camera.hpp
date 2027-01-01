@@ -20,137 +20,137 @@ using VkDescriptorSet = VkDescriptorSet_T*;
 
 namespace KalaGraphics::Graphics
 {
-    using KalaHeaders::KalaMath::Transform3D;
-    using KalaHeaders::KalaMath::vec2;
-    using KalaHeaders::KalaMath::vec3;
-    using KalaHeaders::KalaMath::mat4;
+	using KalaHeaders::KalaMath::Transform3D;
+	using KalaHeaders::KalaMath::vec2;
+	using KalaHeaders::KalaMath::vec3;
+	using KalaHeaders::KalaMath::mat4;
 
-    using KalaGraphics::Core::KalaGraphicsRegistry;
+	using KalaGraphics::Core::KalaGraphicsRegistry;
 
-    //min and max allowed raw deltatime for mouse
-    static constexpr f32 MOUSE_MAX = 100.0f;
+	//min and max allowed raw deltatime for mouse
+	static constexpr f32 MOUSE_MAX = 100.0f;
 
-    static constexpr f32 SENS_MIN = 0.1f;
-    static constexpr f32 SENS_MAX = 10.0f;
+	static constexpr f32 SENS_MIN = 0.1f;
+	static constexpr f32 SENS_MAX = 10.0f;
 
-    static constexpr f32 SPEED_MIN = 0.1f;
-    static constexpr f32 SPEED_MAX = 10.0f;
+	static constexpr f32 SPEED_MIN = 0.1f;
+	static constexpr f32 SPEED_MAX = 10.0f;
 
-    static constexpr f32 FOV_MIN = 30.0f;
-    static constexpr f32 FOV_MAX = 180.0f;
+	static constexpr f32 FOV_MIN = 30.0f;
+	static constexpr f32 FOV_MAX = 180.0f;
 
-    static constexpr f32 DRAW_DISTANCE_MIN = 0.001f;
-    static constexpr f32 DRAW_DISTANCE_MAX = 10000.0f;
+	static constexpr f32 DRAW_DISTANCE_MIN = 0.001f;
+	static constexpr f32 DRAW_DISTANCE_MAX = 10000.0f;
 
-    enum class CameraType
-    {
-        //2D camera
-        ORTHOGRAPHIC,
-        //FPS-type 3D camera
-        PERSPECTIVE
-    };
+	enum class CameraType
+	{
+		//2D camera
+		ORTHOGRAPHIC,
+		//FPS-type 3D camera
+		PERSPECTIVE
+	};
 
-    class LIB_API Camera
-    {
-    friend class GraphicsContext;
-    friend class Viewport;
-    friend class Shader;
-    friend class Mesh;
-    friend struct KalaGraphicsRegistry<Camera>;
-    public:
-        KNODISCARD
+	class LIB_API Camera
+	{
+	friend class GraphicsContext;
+	friend class Viewport;
+	friend class Shader;
+	friend class Mesh;
+	friend struct KalaGraphicsRegistry<Camera>;
+	public:
+		KNODISCARD
 		static KalaGraphicsRegistry<Camera>& GetRegistry();
 
-        KNODISCARD
+		KNODISCARD
 		static Camera* Initialize(
-            u32 shaderID,
-            CameraType type = CameraType::PERSPECTIVE);
+			u32 shaderID,
+			CameraType type = CameraType::PERSPECTIVE);
 
-        KNODISCARD
+		KNODISCARD
 		u32 GetID() const;
-        KNODISCARD
+		KNODISCARD
 		u32 GetViewportID() const;
 
-        KNODISCARD
+		KNODISCARD
 		u32 GetShaderID() const;
-        void SetShaderID(u32 newValue);
+		void SetShaderID(u32 newValue);
 
-        KNODISCARD
+		KNODISCARD
 		u32 GetMeshID() const;
-        void SetMeshID(u32 newValue);
+		void SetMeshID(u32 newValue);
 
-        //Pass mouse and keyboard input to this camera,
-        //Keyboard is internally clamped to -1, 1,
-        //Mouse is clamped to MOUSE_MAX,
-        //Vertical is global up-down movement, optional.
-        //Pass deltaTime if you wish to also modify camera by that, optional.
-        //Calls UpdateCameraData internally, no need to call it separately.
-        void Move(
-            vec2 mouse,
-            vec2 keyboard,
-            f32 vertical = {},
-            f32 deltaTime = {});
+		//Pass mouse and keyboard input to this camera,
+		//Keyboard is internally clamped to -1, 1,
+		//Mouse is clamped to MOUSE_MAX,
+		//Vertical is global up-down movement, optional.
+		//Pass deltaTime if you wish to also modify camera by that, optional.
+		//Calls UpdateCameraData internally, no need to call it separately.
+		void Move(
+			vec2 mouse,
+			vec2 keyboard,
+			f32 vertical = {},
+			f32 deltaTime = {});
 
-        KNODISCARD
+		KNODISCARD
 		Transform3D& GetTransform();
 
-        KNODISCARD
+		KNODISCARD
 		CameraType GetCameraType() const;
 
-        //Is this camera 2D (orthographic) or 3D (perspective)
-        KNODISCARD
+		//Is this camera 2D (orthographic) or 3D (perspective)
+		KNODISCARD
 		bool Is2D();
 
-        KNODISCARD
+		KNODISCARD
 		f32 GetSpeedMultiplier() const;
-        void SetSpeedMultiplier(f32 newSpeed);
+		void SetSpeedMultiplier(f32 newSpeed);
 
-        KNODISCARD
+		KNODISCARD
 		f32 GetSensitivityMultiplier() const;
-        void SetSensitivityMultiplier(f32 newSens);
+		void SetSensitivityMultiplier(f32 newSens);
 
-        KNODISCARD
+		KNODISCARD
 		f32 GetFOV() const;
-        void SetFOV(f32 newFOV);
+		void SetFOV(f32 newFOV);
 
-        KNODISCARD
+		KNODISCARD
 		vec2 GetDrawDistance() const;
-        void SetDrawDistance(vec2 newDraw);
+		void SetDrawDistance(vec2 newDraw);
 
-        KNODISCARD
+		KNODISCARD
 		const mat4& GetMatrix() const;
 
-        void Destroy();
-    private:
-        ~Camera();
+		void Destroy();
+	private:
+		~Camera();
 
-        void ClearAllData();
+		void ClearAllData();
 
-        void UpdateCameraData();
+		void UpdateCameraData();
 
-        u32 ID{};
-        u32 viewportID{};
-        u32 shaderID{};
-        u32 meshID{};
+		u32 ID{};
+		u32 viewportID{};
+		u32 shaderID{};
+		u32 meshID{};
 
-        CameraType type = CameraType::PERSPECTIVE;
+		CameraType type = CameraType::PERSPECTIVE;
 
-        Transform3D transform{};
+		Transform3D transform{};
 
-        f32 speedMultiplier = 1.0f;
-        f32 sensitivityMultiplier = 1.0f;
-        f32 fov = 90.0f;
-        vec2 drawDistance = { 0.1f, 1000.0f };
+		f32 speedMultiplier = 1.0f;
+		f32 sensitivityMultiplier = 1.0f;
+		f32 fov = 90.0f;
+		vec2 drawDistance = { 0.1f, 1000.0f };
 
-        mat4 projectionMatrix{};
-        mat4 orthographicMatrix{};
+		mat4 projectionMatrix{};
+		mat4 orthographicMatrix{};
 
-        bool isDirty{};
+		bool isDirty{};
 
-        VkBuffer vkCameraUBOBuffer{};
-        VmaAllocation vmaCameraUBOAllocation{};
-        void* cameraUBOMappedPtr{};
+		VkBuffer vkCameraUBOBuffer{};
+		VmaAllocation vmaCameraUBOAllocation{};
+		void* cameraUBOMappedPtr{};
 
-        VkDescriptorSet vkDescriptorSet{};
-    };
+		VkDescriptorSet vkDescriptorSet{};
+	};
 }

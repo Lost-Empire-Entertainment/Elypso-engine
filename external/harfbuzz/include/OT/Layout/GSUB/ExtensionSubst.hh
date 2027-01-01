@@ -11,8 +11,8 @@ namespace GSUB_impl {
 
 struct ExtensionSubst : Extension<ExtensionSubst>
 {
-  typedef struct SubstLookupSubTable SubTable;
-  bool is_reverse () const;
+	typedef struct SubstLookupSubTable SubTable;
+	bool is_reverse () const;
 };
 
 }

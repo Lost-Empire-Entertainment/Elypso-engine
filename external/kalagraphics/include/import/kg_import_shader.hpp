@@ -13,52 +13,52 @@
 
 namespace KalaGraphics::Import
 {
-    using KalaGraphics::Core::KalaGraphicsRegistry;
+	using KalaGraphics::Core::KalaGraphicsRegistry;
 
-    using std::string;
-    using std::vector;
-    using std::filesystem::path;
+	using std::string;
+	using std::vector;
+	using std::filesystem::path;
 
-    struct ImportShaderData
-    {
-        //TODO: add spirv-reflect gathered data here
-    };
+	struct ImportShaderData
+	{
+		//TODO: add spirv-reflect gathered data here
+	};
 
-    class LIB_API ImportShader
-    {
-    friend struct KalaGraphicsRegistry<ImportShader>;
-    public:
-        KNODISCARD
+	class LIB_API ImportShader
+	{
+	friend struct KalaGraphicsRegistry<ImportShader>;
+	public:
+		KNODISCARD
 		static KalaGraphicsRegistry<ImportShader>& GetRegistry();
 
-        //Compile a raw GLSL 4.6 Vulkan shader into spirv with glslc,
-        //set overwrite to true if you want to overwrite existing out path
-        static void Compile(
-            path&& inPath,
-            path&& outPath,
-            bool overwrite = false);
+		//Compile a raw GLSL 4.6 Vulkan shader into spirv with glslc,
+		//set overwrite to true if you want to overwrite existing out path
+		static void Compile(
+			path&& inPath,
+			path&& outPath,
+			bool overwrite = false);
 
-        KNODISCARD
+		KNODISCARD
 		static ImportShader* Initialize(path&& shaderPath);
 
-        KNODISCARD
+		KNODISCARD
 		static ImportShader* Initialize(vector<u8>&& shaderData);
 
-        KNODISCARD
+		KNODISCARD
 		u32 GetID() const;
 
-        KNODISCARD
+		KNODISCARD
 		const path& GetShaderPath() const;
-        KNODISCARD
+		KNODISCARD
 		const ImportShaderData& GetShaderData() const;
 
-        void Destroy();
-    private:
-        ~ImportShader();
+		void Destroy();
+	private:
+		~ImportShader();
 
-        u32 ID{};
+		u32 ID{};
 
-        path shaderPath{};
-        ImportShaderData shaderData{};
-    };
+		path shaderPath{};
+		ImportShaderData shaderData{};
+	};
 }

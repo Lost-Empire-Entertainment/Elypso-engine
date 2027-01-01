@@ -18,338 +18,338 @@ using VkCommandBuffer = VkCommandBuffer_T*;
 
 namespace KalaGraphics::Graphics
 {
-    class Viewport;
+	class Viewport;
 }
 
 namespace KalaGraphics::Widgets
 {
-    using KalaHeaders::KalaMath::vec2;
+	using KalaHeaders::KalaMath::vec2;
 
-    using KalaGraphics::Core::KalaGraphicsRegistry;
+	using KalaGraphics::Core::KalaGraphicsRegistry;
 
-    using std::string;
-    using std::string_view;
-    using std::vector;
-    using std::pair;
+	using std::string;
+	using std::string_view;
+	using std::vector;
+	using std::pair;
 
-    static constexpr u16 MAX_CHARACTERS = 1024;
+	static constexpr u16 MAX_CHARACTERS = 1024;
 
-    static constexpr u16 MAX_LINES = 1024;
-    static constexpr u16 MAX_LINE_WIDTH = 8192;
-    static constexpr u16 MIN_LINE_WIDTH = 32;
-    static constexpr u16 MAX_LINE_HEIGHT = 255;
-    static constexpr u16 MIN_LINE_HEIGHT = 1;
+	static constexpr u16 MAX_LINES = 1024;
+	static constexpr u16 MAX_LINE_WIDTH = 8192;
+	static constexpr u16 MIN_LINE_WIDTH = 32;
+	static constexpr u16 MAX_LINE_HEIGHT = 255;
+	static constexpr u16 MIN_LINE_HEIGHT = 1;
 
-    static constexpr f32 MAX_TEXT_MULTIPLIER_SIZE = 10.0f;
-    static constexpr f32 MIN_TEXT_MULTIPLIER_SIZE = 0.1f;
+	static constexpr f32 MAX_TEXT_MULTIPLIER_SIZE = 10.0f;
+	static constexpr f32 MIN_TEXT_MULTIPLIER_SIZE = 0.1f;
 
-    static constexpr f64 CURSOR_BLINK_INTERVAL_S = 0.5;
+	static constexpr f64 CURSOR_BLINK_INTERVAL_S = 0.5;
 
-    static constexpr f32 DRAG_THRESHOLD_PX = 5;
+	static constexpr f32 DRAG_THRESHOLD_PX = 5;
 
-    //How is the text clipped,
+	//How is the text clipped,
 	//requires 'TYPE_' prefix because Windows defines OVERFLOW
-    enum class TextClipType
-    {
-        //When a glyph/text exceeds line width,
-        //allow it to continue beyond the line width and max lines
-        TYPE_OVERFLOW,
-        //If word width + existing line content exceeds line width
-        //but words own width is less than line width then word gets pushed to next line,
-        //otherwise the word is not drawn at all, word is not drawn if it exceeds max lines
-        TYPE_CLIPPED
-    };
+	enum class TextClipType
+	{
+		//When a glyph/text exceeds line width,
+		//allow it to continue beyond the line width and max lines
+		TYPE_OVERFLOW,
+		//If word width + existing line content exceeds line width
+		//but words own width is less than line width then word gets pushed to next line,
+		//otherwise the word is not drawn at all, word is not drawn if it exceeds max lines
+		TYPE_CLIPPED
+	};
 
-    enum class TextFieldType
-    {
-        //Supports all characters, including emojis
-        ANY,
-        //Only supports text and numbers
-        TEXT_ONLY,
-        //Only supports integers, floats and doubles
-        NUMBER_ONLY,
-        //Only supports integers
-        INTEGER_ONLY,
-        //Only supports floats
-        FLOAT_ONLY,
-        //Only supports floats and doubles
-        FLOAT_AND_DOUBLE_ONLY,
-        //Displays written value as stars, supports all characters
-        PASSWORD
-    };
+	enum class TextFieldType
+	{
+		//Supports all characters, including emojis
+		ANY,
+		//Only supports text and numbers
+		TEXT_ONLY,
+		//Only supports integers, floats and doubles
+		NUMBER_ONLY,
+		//Only supports integers
+		INTEGER_ONLY,
+		//Only supports floats
+		FLOAT_ONLY,
+		//Only supports floats and doubles
+		FLOAT_AND_DOUBLE_ONLY,
+		//Displays written value as stars, supports all characters
+		PASSWORD
+	};
 
-    enum class TextAlignmentType
-    {
-        CENTER,
+	enum class TextAlignmentType
+	{
+		CENTER,
 
-        LEFT_CENTER,
-        RIGHT_CENTER,
-        TOP_CENTER,
-        BOTTOM_CENTER,
+		LEFT_CENTER,
+		RIGHT_CENTER,
+		TOP_CENTER,
+		BOTTOM_CENTER,
 
-        BOTTOM_LEFT,
-        BOTTOM_RIGHT,
+		BOTTOM_LEFT,
+		BOTTOM_RIGHT,
 
-        TOP_LEFT,
-        TOP_RIGHT
-    };
+		TOP_LEFT,
+		TOP_RIGHT
+	};
 
-    struct GlyphRasterData
-    {
-        u32 utf;
+	struct GlyphRasterData
+	{
+		u32 utf;
 
-        vec2 penPos{};
-        vec2 glyphPos{};
-        vec2 glyphSize{};
-    };
+		vec2 penPos{};
+		vec2 glyphPos{};
+		vec2 glyphSize{};
+	};
 
-    struct CursorData
-    {
-        //the start of a glyph, if set to size of glyphRasterData
-        //then this means end of last glyph
-        i32 characterSlot = -1;
+	struct CursorData
+	{
+		//the start of a glyph, if set to size of glyphRasterData
+		//then this means end of last glyph
+		i32 characterSlot = -1;
 
-        //which line are we currently on, 1 is top line, 0 is invalid
-        u32 line = 1;
+		//which line are we currently on, 1 is top line, 0 is invalid
+		u32 line = 1;
 
-        //do we need to move cursor position
-        bool isCursorPosDirty = true;
-        //center of cursor
-        vec2 pos{};
+		//do we need to move cursor position
+		bool isCursorPosDirty = true;
+		//center of cursor
+		vec2 pos{};
 
-        //are we currently drawing the cursor
-        bool isCursorOn{};
-        //when was cursor last turned on/off
-        f64 timeSinceLastStateSwitch{};
+		//are we currently drawing the cursor
+		bool isCursorOn{};
+		//when was cursor last turned on/off
+		f64 timeSinceLastStateSwitch{};
 
-        //where cursor back pixels were last captured
-        vec2 cursorBackPos{};
-        //store old pixels behind cursor so when cursor goes off we can still use them
-        vector<u8> cursorBackPixels{};
-    };
+		//where cursor back pixels were last captured
+		vec2 cursorBackPos{};
+		//store old pixels behind cursor so when cursor goes off we can still use them
+		vector<u8> cursorBackPixels{};
+	};
 
-    struct HighlightData
-    {
-        //what character slots are currently highlighted
-        pair<i32, i32> highlightRange = { -1, -1 };
+	struct HighlightData
+	{
+		//what character slots are currently highlighted
+		pair<i32, i32> highlightRange = { -1, -1 };
 
-        //do we need to redraw highlight
-        bool isHighlightDirty{};
+		//do we need to redraw highlight
+		bool isHighlightDirty{};
 
-        //where highlight drag detection starts from
-        vec2 dragStartMousePos{};
+		//where highlight drag detection starts from
+		vec2 dragStartMousePos{};
 
-        //where highlight back pixels were last captured
-        vec2 highlightBackPos{};
-        //how big was the last highlight range
-        vec2 highlightBackSize{};
-        //store old pixels behind highlight so when highlight ends we can still use them
-        vector<u8> highlightBackPixels{};
-    };
+		//where highlight back pixels were last captured
+		vec2 highlightBackPos{};
+		//how big was the last highlight range
+		vec2 highlightBackSize{};
+		//store old pixels behind highlight so when highlight ends we can still use them
+		vector<u8> highlightBackPixels{};
+	};
 
-    class LIB_API Text
-    {
-    friend class KalaGraphics::Graphics::Viewport;
-    friend struct KalaGraphicsRegistry<Text>;
-    public:
-        KNODISCARD
+	class LIB_API Text
+	{
+	friend class KalaGraphics::Graphics::Viewport;
+	friend struct KalaGraphicsRegistry<Text>;
+	public:
+		KNODISCARD
 		static KalaGraphicsRegistry<Text>& GetRegistry();
 
-        KNODISCARD
+		KNODISCARD
 		static bool IsVerboseLoggingEnabled();
-        static void SetVerboseLoggingState(bool state);
+		static void SetVerboseLoggingState(bool state);
 
-        KNODISCARD
-        static Text* Initialize(
-            u32 fontID,
-            u32 viewportID);
+		KNODISCARD
+		static Text* Initialize(
+			u32 fontID,
+			u32 viewportID);
 
-        KNODISCARD
-        u32 GetID() const;
+		KNODISCARD
+		u32 GetID() const;
 
-        KNODISCARD
-        u32 GetFontID() const;
-        void SetFontID(u32 newValue);
+		KNODISCARD
+		u32 GetFontID() const;
+		void SetFontID(u32 newValue);
 
-        KNODISCARD
-        u32 GetShaderID() const;
-        KNODISCARD
-        u32 GetTextureID() const;
-        KNODISCARD
-        u32 GetMeshID() const;
+		KNODISCARD
+		u32 GetShaderID() const;
+		KNODISCARD
+		u32 GetTextureID() const;
+		KNODISCARD
+		u32 GetMeshID() const;
 
-        //Returns true if this text widget can be selected and edited via cursor position
-        KNODISCARD
-        bool CanEdit() const;
-        void SetEditState(bool newValue);
+		//Returns true if this text widget can be selected and edited via cursor position
+		KNODISCARD
+		bool CanEdit() const;
+		void SetEditState(bool newValue);
 
-        KNODISCARD
-        TextClipType GetClipType() const;
-        void SetClipType(TextClipType newValue);
+		KNODISCARD
+		TextClipType GetClipType() const;
+		void SetClipType(TextClipType newValue);
 
-        KNODISCARD
-        TextFieldType GetFieldType() const;
-        void SetFieldType(TextFieldType newValue);
+		KNODISCARD
+		TextFieldType GetFieldType() const;
+		void SetFieldType(TextFieldType newValue);
 
-        KNODISCARD
-        TextAlignmentType GetAlignmentType() const;
-        void SetAlignmentType(TextAlignmentType newValue);
+		KNODISCARD
+		TextAlignmentType GetAlignmentType() const;
+		void SetAlignmentType(TextAlignmentType newValue);
 
-        //Which character is the cursor relative to right now?
-        //If pos is -1 then cursor is disabled,
-        //otherwise pos represents the start of a glyph, 
-        //if cursor pos is size of characters then cursor pos is at the end of the last glyph
-        KNODISCARD
-        i32 GetCursorPos() const;
-        //Move the cursor to a selected utf in this text widget,
-        //if another text widget already has a cursor then it is removed and added here,
-        //finds first utf with given value, if first is already selected then it jumps to next one and so on,
-        //change second higher than -1 to lock to the Nth character of the utf you chose 
-        void SetCursorPosByUTF(
-            i32 targetUTF,
-            i32 targetUTFSlot = -1);
-        //Manually set cursor pos to a known character slot,
-        //if another text widget already has a cursor then it is removed and added here,
-        void SetCursorPosBySlot(i32 targetSlot);
+		//Which character is the cursor relative to right now?
+		//If pos is -1 then cursor is disabled,
+		//otherwise pos represents the start of a glyph, 
+		//if cursor pos is size of characters then cursor pos is at the end of the last glyph
+		KNODISCARD
+		i32 GetCursorPos() const;
+		//Move the cursor to a selected utf in this text widget,
+		//if another text widget already has a cursor then it is removed and added here,
+		//finds first utf with given value, if first is already selected then it jumps to next one and so on,
+		//change second higher than -1 to lock to the Nth character of the utf you chose 
+		void SetCursorPosByUTF(
+			i32 targetUTF,
+			i32 targetUTFSlot = -1);
+		//Manually set cursor pos to a known character slot,
+		//if another text widget already has a cursor then it is removed and added here,
+		void SetCursorPosBySlot(i32 targetSlot);
 
-        //Get start and end character to determine which glyphs are currently highlighted
-        KNODISCARD
-        pair<i32, i32> GetHighlightRange() const;
-        //Choose which characters to manually highlight
-        void SetHighlightRange(pair<i32, i32> newValue);
+		//Get start and end character to determine which glyphs are currently highlighted
+		KNODISCARD
+		pair<i32, i32> GetHighlightRange() const;
+		//Choose which characters to manually highlight
+		void SetHighlightRange(pair<i32, i32> newValue);
 
-        KNODISCARD
-        f32 GetTextSizeMultiplier() const;
-        //Set new text size multiplier, clamped from 0.1 to 10.0
-        void SetTextSizeMultiplier(f32 newValue);
+		KNODISCARD
+		f32 GetTextSizeMultiplier() const;
+		//Set new text size multiplier, clamped from 0.1 to 10.0
+		void SetTextSizeMultiplier(f32 newValue);
 
-        KNODISCARD
-        u16 GetLineWidth() const;
-        //Set new line width, ignored if clip type is overflow
-        void SetLineWidth(u16 newValue);
+		KNODISCARD
+		u16 GetLineWidth() const;
+		//Set new line width, ignored if clip type is overflow
+		void SetLineWidth(u16 newValue);
 
-        KNODISCARD
-        u16 GetLineHeight() const;
+		KNODISCARD
+		u16 GetLineHeight() const;
 
-        KNODISCARD
-        u16 GetMaxLines() const;
-        //Set new max line count, ignored if clip type is overflow
-        void SetMaxLines(u16 newValue);
+		KNODISCARD
+		u16 GetMaxLines() const;
+		//Set new max line count, ignored if clip type is overflow
+		void SetMaxLines(u16 newValue);
 
-        //Get max allowed characters of this text
-        KNODISCARD
-        u16 GetMaxCharacters() const;
-        //Set max allowed characters of this text, clamped from 1 to MAX_CHARACTERS
-        void SetMaxCharacters(u16 newValue);
+		//Get max allowed characters of this text
+		KNODISCARD
+		u16 GetMaxCharacters() const;
+		//Set max allowed characters of this text, clamped from 1 to MAX_CHARACTERS
+		void SetMaxCharacters(u16 newValue);
 
-        //Returns true if this text widget can only contain numbers
-        KNODISCARD
-        bool IsNumberField() const;
+		//Returns true if this text widget can only contain numbers
+		KNODISCARD
+		bool IsNumberField() const;
 
-        //Get the smallest allowed value of this numerical field,
-        //only applies to integers, floats and doubles,
-        //cannot be set bigger than max
-        KNODISCARD
-        f64 GetNumberMin() const;
-        void SetNumberMin(f64 newValue);
+		//Get the smallest allowed value of this numerical field,
+		//only applies to integers, floats and doubles,
+		//cannot be set bigger than max
+		KNODISCARD
+		f64 GetNumberMin() const;
+		void SetNumberMin(f64 newValue);
 
-        //Get the highest allowed value of this numerical field,
-        //only applies to integers, floats and doubles
-        //cannot be set lower than min
-        KNODISCARD
-        f64 GetNumberMax() const;
-        void SetNumberMax(f64 newValue);
+		//Get the highest allowed value of this numerical field,
+		//only applies to integers, floats and doubles
+		//cannot be set lower than min
+		KNODISCARD
+		f64 GetNumberMax() const;
+		void SetNumberMax(f64 newValue);
 
-        //Get string converted from UTF characters,
-        //set getDisplayed to true to get displayed text,
-        //otherwise it returns internal real text
-        KNODISCARD
-        string GetText(bool getDisplayed = true) const;
-        //Directly append or prepend string to this text widget,
-        //change startChar to decide which character to add from.
-        //Set addDisplayed to true to add as displayed text,
-        //otherwise it adds to internal real text
-        void AddText(
-            string_view newValue,
-            u32 startChar = 0,
-            bool back = true,
-            bool addDisplayed = true);
-        //Remove amount of characters from front or back,
-        //change startChar to decide which character to remove from.
-        //Set removeDisplayed to true to remove displayed text,
-        //otherwise it removes from internal real text
-        void RemoveText(
-            u32 count,
-            u32 startChar = 0,
-            bool back = true,
-            bool removeDisplayed = true);
-        //Overwrite existing string with new value.
-        //Set setDisplayed to true to set as displayed text,
-        //otherwise it sets as internal real text
-        void SetText(
-            string_view newValue,
-            bool setDisplayed = true);
+		//Get string converted from UTF characters,
+		//set getDisplayed to true to get displayed text,
+		//otherwise it returns internal real text
+		KNODISCARD
+		string GetText(bool getDisplayed = true) const;
+		//Directly append or prepend string to this text widget,
+		//change startChar to decide which character to add from.
+		//Set addDisplayed to true to add as displayed text,
+		//otherwise it adds to internal real text
+		void AddText(
+			string_view newValue,
+			u32 startChar = 0,
+			bool back = true,
+			bool addDisplayed = true);
+		//Remove amount of characters from front or back,
+		//change startChar to decide which character to remove from.
+		//Set removeDisplayed to true to remove displayed text,
+		//otherwise it removes from internal real text
+		void RemoveText(
+			u32 count,
+			u32 startChar = 0,
+			bool back = true,
+			bool removeDisplayed = true);
+		//Overwrite existing string with new value.
+		//Set setDisplayed to true to set as displayed text,
+		//otherwise it sets as internal real text
+		void SetText(
+			string_view newValue,
+			bool setDisplayed = true);
 
-        //Returns UTF characters instead of string,
-        //set getDisplayed to true to get displayed text,
-        //otherwise it returns internal real text
-        KNODISCARD
-        vector<u32> GetUTF(bool getDisplayed = true) const;
-        //Directly append or prepend UTF to this text widget,
-        //change startChar to decide which character to add from.
-        //Set addDisplayed to true to add as displayed text,
-        //otherwise it adds to internal real text
-        void AddUTF(
-            vector<u32>&& newValue,
-            u32 startChar = 0,
-            bool back = true,
-            bool addDisplayed = true);
-        //Overwrite existing UTF with new value.
-        //Set setDisplayed to true to set as displayed text,
-        //otherwise it sets as internal real text
-        void SetUTF(
-            vector<u32>&& newValue,
-            bool setDisplayed = true);
-    
-        void Destroy();
-    private:
-        ~Text();
+		//Returns UTF characters instead of string,
+		//set getDisplayed to true to get displayed text,
+		//otherwise it returns internal real text
+		KNODISCARD
+		vector<u32> GetUTF(bool getDisplayed = true) const;
+		//Directly append or prepend UTF to this text widget,
+		//change startChar to decide which character to add from.
+		//Set addDisplayed to true to add as displayed text,
+		//otherwise it adds to internal real text
+		void AddUTF(
+			vector<u32>&& newValue,
+			u32 startChar = 0,
+			bool back = true,
+			bool addDisplayed = true);
+		//Overwrite existing UTF with new value.
+		//Set setDisplayed to true to set as displayed text,
+		//otherwise it sets as internal real text
+		void SetUTF(
+			vector<u32>&& newValue,
+			bool setDisplayed = true);
+	
+		void Destroy();
+	private:
+		~Text();
 
-        void Update(VkCommandBuffer buffer);
-        void UpdateCursor(f64 deltaTime);
+		void Update(VkCommandBuffer buffer);
+		void UpdateCursor(f64 deltaTime);
 
-        u32 ID{};
-        u32 fontID{};
-        u32 shaderID{};
-        u32 textureID{};
-        u32 meshID{};
+		u32 ID{};
+		u32 fontID{};
+		u32 shaderID{};
+		u32 textureID{};
+		u32 meshID{};
 
-        bool canEdit{};
-        bool isTextDirty = true;
+		bool canEdit{};
+		bool isTextDirty = true;
 
-        TextClipType clipType{};
-        TextFieldType fieldType{};
-        TextAlignmentType alignmentType = TextAlignmentType::CENTER;
+		TextClipType clipType{};
+		TextFieldType fieldType{};
+		TextAlignmentType alignmentType = TextAlignmentType::CENTER;
 
-        CursorData cursorData{}; //where to render the cursor
-        HighlightData highlightData{}; //which characters are selected
+		CursorData cursorData{}; //where to render the cursor
+		HighlightData highlightData{}; //which characters are selected
 
-        f32 textSizeMultiplier = 1.0f;
+		f32 textSizeMultiplier = 1.0f;
 
-        u16 lineWidth = 128;
-        u16 lineHeight{};
-        u16 cursorOffset = 16;
-        u16 maxLines = 1;
+		u16 lineWidth = 128;
+		u16 lineHeight{};
+		u16 cursorOffset = 16;
+		u16 maxLines = 1;
 
-        u16 maxCharacters = 32;
+		u16 maxCharacters = 32;
 
-        f64 numberMin = -DBL_MAX;
-        f64 numberMax = DBL_MAX;
+		f64 numberMin = -DBL_MAX;
+		f64 numberMax = DBL_MAX;
 
-        //start and end character of each line
-        vector<pair<u32, u32>> lineData{};
+		//start and end character of each line
+		vector<pair<u32, u32>> lineData{};
 
-        vector<GlyphRasterData> displayedText{};
-        vector<u32> realText{};
-    };
+		vector<GlyphRasterData> displayedText{};
+		vector<u32> realText{};
+	};
 }

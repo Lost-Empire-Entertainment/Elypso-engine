@@ -1,28 +1,28 @@
 /*
- * Copyright © 2018  Google, Inc.
- *
- *  This is part of HarfBuzz, a text shaping library.
- *
- * Permission is hereby granted, without written agreement and without
- * license or royalty fees, to use, copy, modify, and distribute this
- * software and its documentation for any purpose, provided that the
- * above copyright notice and the following two paragraphs appear in
- * all copies of this software.
- *
- * IN NO EVENT SHALL THE COPYRIGHT HOLDER BE LIABLE TO ANY PARTY FOR
- * DIRECT, INDIRECT, SPECIAL, INCIDENTAL, OR CONSEQUENTIAL DAMAGES
- * ARISING OUT OF THE USE OF THIS SOFTWARE AND ITS DOCUMENTATION, EVEN
- * IF THE COPYRIGHT HOLDER HAS BEEN ADVISED OF THE POSSIBILITY OF SUCH
- * DAMAGE.
- *
- * THE COPYRIGHT HOLDER SPECIFICALLY DISCLAIMS ANY WARRANTIES, INCLUDING,
- * BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND
- * FITNESS FOR A PARTICULAR PURPOSE.  THE SOFTWARE PROVIDED HEREUNDER IS
- * ON AN "AS IS" BASIS, AND THE COPYRIGHT HOLDER HAS NO OBLIGATION TO
- * PROVIDE MAINTENANCE, SUPPORT, UPDATES, ENHANCEMENTS, OR MODIFICATIONS.
- *
- * Google Author(s): Behdad Esfahbod
- */
+* Copyright © 2018  Google, Inc.
+*
+*  This is part of HarfBuzz, a text shaping library.
+*
+* Permission is hereby granted, without written agreement and without
+* license or royalty fees, to use, copy, modify, and distribute this
+* software and its documentation for any purpose, provided that the
+* above copyright notice and the following two paragraphs appear in
+* all copies of this software.
+*
+* IN NO EVENT SHALL THE COPYRIGHT HOLDER BE LIABLE TO ANY PARTY FOR
+* DIRECT, INDIRECT, SPECIAL, INCIDENTAL, OR CONSEQUENTIAL DAMAGES
+* ARISING OUT OF THE USE OF THIS SOFTWARE AND ITS DOCUMENTATION, EVEN
+* IF THE COPYRIGHT HOLDER HAS BEEN ADVISED OF THE POSSIBILITY OF SUCH
+* DAMAGE.
+*
+* THE COPYRIGHT HOLDER SPECIFICALLY DISCLAIMS ANY WARRANTIES, INCLUDING,
+* BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND
+* FITNESS FOR A PARTICULAR PURPOSE.  THE SOFTWARE PROVIDED HEREUNDER IS
+* ON AN "AS IS" BASIS, AND THE COPYRIGHT HOLDER HAS NO OBLIGATION TO
+* PROVIDE MAINTENANCE, SUPPORT, UPDATES, ENHANCEMENTS, OR MODIFICATIONS.
+*
+* Google Author(s): Behdad Esfahbod
+*/
 
 #ifndef HB_META_HH
 #define HB_META_HH
@@ -35,8 +35,8 @@
 
 
 /*
- * C++ template meta-programming & fundamentals used with them.
- */
+* C++ template meta-programming & fundamentals used with them.
+*/
 
 /* Void!  For when we need a expression-type of void. */
 struct hb_empty_t {};
@@ -118,54 +118,54 @@ template <typename T> using hb_decay = typename std::decay<T>::type;
 
 template <typename From, typename To>
 using hb_is_cr_convertible = hb_bool_constant<
-  hb_is_same (hb_decay<From>, hb_decay<To>) &&
-  (!std::is_const<From>::value || std::is_const<To>::value) &&
-  (!std::is_reference<To>::value || std::is_const<To>::value || std::is_reference<To>::value)
+	hb_is_same (hb_decay<From>, hb_decay<To>) &&
+	(!std::is_const<From>::value || std::is_const<To>::value) &&
+	(!std::is_reference<To>::value || std::is_const<To>::value || std::is_reference<To>::value)
 >;
 #define hb_is_cr_convertible(From,To) hb_is_cr_convertible<From, To>::value
 
 
 struct
 {
-  template <typename T> constexpr auto
-  operator () (T&& v) const HB_AUTO_RETURN (std::forward<T> (v))
+	template <typename T> constexpr auto
+	operator () (T&& v) const HB_AUTO_RETURN (std::forward<T> (v))
 
-  template <typename T> constexpr auto
-  operator () (T *v) const HB_AUTO_RETURN (*v)
+	template <typename T> constexpr auto
+	operator () (T *v) const HB_AUTO_RETURN (*v)
 
-  template <typename T> constexpr auto
-  operator () (const hb::shared_ptr<T>& v) const HB_AUTO_RETURN (*v)
+	template <typename T> constexpr auto
+	operator () (const hb::shared_ptr<T>& v) const HB_AUTO_RETURN (*v)
 
-  template <typename T> constexpr auto
-  operator () (hb::shared_ptr<T>& v) const HB_AUTO_RETURN (*v)
-  
-  template <typename T> constexpr auto
-  operator () (const hb::unique_ptr<T>& v) const HB_AUTO_RETURN (*v)
+	template <typename T> constexpr auto
+	operator () (hb::shared_ptr<T>& v) const HB_AUTO_RETURN (*v)
+	
+	template <typename T> constexpr auto
+	operator () (const hb::unique_ptr<T>& v) const HB_AUTO_RETURN (*v)
 
-  template <typename T> constexpr auto
-  operator () (hb::unique_ptr<T>& v) const HB_AUTO_RETURN (*v)
+	template <typename T> constexpr auto
+	operator () (hb::unique_ptr<T>& v) const HB_AUTO_RETURN (*v)
 }
 HB_FUNCOBJ (hb_deref);
 
 template <typename T>
 struct hb_reference_wrapper
 {
-  hb_reference_wrapper (T v) : v (v) {}
-  bool operator == (const hb_reference_wrapper& o) const { return v == o.v; }
-  bool operator != (const hb_reference_wrapper& o) const { return v != o.v; }
-  operator T& () { return v; }
-  T& get () { return v; }
-  T v;
+	hb_reference_wrapper (T v) : v (v) {}
+	bool operator == (const hb_reference_wrapper& o) const { return v == o.v; }
+	bool operator != (const hb_reference_wrapper& o) const { return v != o.v; }
+	operator T& () { return v; }
+	T& get () { return v; }
+	T v;
 };
 template <typename T>
 struct hb_reference_wrapper<T&>
 {
-  hb_reference_wrapper (T& v) : v (std::addressof (v)) {}
-  bool operator == (const hb_reference_wrapper& o) const { return v == o.v; }
-  bool operator != (const hb_reference_wrapper& o) const { return v != o.v; }
-  operator T& () { return *v; }
-  T& get () { return *v; }
-  T* v;
+	hb_reference_wrapper (T& v) : v (std::addressof (v)) {}
+	bool operator == (const hb_reference_wrapper& o) const { return v == o.v; }
+	bool operator != (const hb_reference_wrapper& o) const { return v != o.v; }
+	operator T& () { return *v; }
+	T& get () { return *v; }
+	T* v;
 };
 
 
@@ -224,8 +224,8 @@ template <> struct hb_int_max<unsigned long long>	: hb_integral_constant<unsigne
   void operator=(const TypeName&) = delete
 
 /* hb_unwrap_type (T)
- * If T has no T::type, returns T. Otherwise calls itself on T::type recursively.
- */
+* If T has no T::type, returns T. Otherwise calls itself on T::type recursively.
+*/
 
 template <typename T, typename>
 struct _hb_unwrap_type : hb_type_identity_t<T> {};

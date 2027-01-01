@@ -12,12 +12,12 @@
 
 
 /*===========================================================================
-  We assume that instructions are unsigned 32-bit integers.
-  All instructions have an opcode in the first 7 bits.
-  Instructions can have the following formats:
+	We assume that instructions are unsigned 32-bit integers.
+	All instructions have an opcode in the first 7 bits.
+	Instructions can have the following formats:
 
-        3 3 2 2 2 2 2 2 2 2 2 2 1 1 1 1 1 1 1 1 1 1 0 0 0 0 0 0 0 0 0 0
-        1 0 9 8 7 6 5 4 3 2 1 0 9 8 7 6 5 4 3 2 1 0 9 8 7 6 5 4 3 2 1 0
+				3 3 2 2 2 2 2 2 2 2 2 2 1 1 1 1 1 1 1 1 1 1 0 0 0 0 0 0 0 0 0 0
+				1 0 9 8 7 6 5 4 3 2 1 0 9 8 7 6 5 4 3 2 1 0 9 8 7 6 5 4 3 2 1 0
 iABC          C(8)     |      B(8)     |k|     A(8)      |   Op(7)     |
 ivABC         vC(10)     |     vB(6)   |k|     A(8)      |   Op(7)     |
 iABx                Bx(17)               |     A(8)      |   Op(7)     |
@@ -25,10 +25,10 @@ iAsBx              sBx (signed)(17)      |     A(8)      |   Op(7)     |
 iAx                           Ax(25)                     |   Op(7)     |
 isJ                           sJ (signed)(25)            |   Op(7)     |
 
-  ('v' stands for "variant", 's' for "signed", 'x' for "extended".)
-  A signed argument is represented in excess K: The represented value is
-  the written unsigned value minus K, where K is half (rounded down) the
-  maximum value for the corresponding unsigned argument.
+	('v' stands for "variant", 's' for "signed", 'x' for "extended".)
+	A signed argument is represented in excess K: The represented value is
+	the written unsigned value minus K, where K is half (rounded down) the
+	maximum value for the corresponding unsigned argument.
 ===========================================================================*/
 
 
@@ -230,7 +230,7 @@ enum OpMode {iABC, ivABC, iABx, iAsBx, iAx, isJ};
 
 typedef enum {
 /*----------------------------------------------------------------------
-  name		args	description
+	name		args	description
 ------------------------------------------------------------------------*/
 OP_MOVE,/*	A B	R[A] := R[B]					*/
 OP_LOADI,/*	A sBx	R[A] := sBx					*/
@@ -326,7 +326,7 @@ OP_RETURN1,/*	A	return R[A]					*/
 
 OP_FORLOOP,/*	A Bx	update counters; if loop continues then pc-=Bx; */
 OP_FORPREP,/*	A Bx	<check values and prepare counters>;
-                        if not to run then pc+=Bx+1;			*/
+												if not to run then pc+=Bx+1;			*/
 
 OP_TFORPREP,/*	A Bx	create upvalue for R[A + 3]; pc+=Bx		*/
 OP_TFORCALL,/*	A C	R[A+4], ... ,R[A+3+C] := R[A](R[A+1], R[A+2]);	*/
@@ -353,61 +353,61 @@ OP_EXTRAARG/*	Ax	extra (larger) argument for previous opcode	*/
 
 
 /*===========================================================================
-  Notes:
+	Notes:
 
-  (*) Opcode OP_LFALSESKIP is used to convert a condition to a boolean
-  value, in a code equivalent to (not cond ? false : true).  (It
-  produces false and skips the next instruction producing true.)
+	(*) Opcode OP_LFALSESKIP is used to convert a condition to a boolean
+	value, in a code equivalent to (not cond ? false : true).  (It
+	produces false and skips the next instruction producing true.)
 
-  (*) Opcodes OP_MMBIN and variants follow each arithmetic and
-  bitwise opcode. If the operation succeeds, it skips this next
-  opcode. Otherwise, this opcode calls the corresponding metamethod.
+	(*) Opcodes OP_MMBIN and variants follow each arithmetic and
+	bitwise opcode. If the operation succeeds, it skips this next
+	opcode. Otherwise, this opcode calls the corresponding metamethod.
 
-  (*) Opcode OP_TESTSET is used in short-circuit expressions that need
-  both to jump and to produce a value, such as (a = b or c).
+	(*) Opcode OP_TESTSET is used in short-circuit expressions that need
+	both to jump and to produce a value, such as (a = b or c).
 
-  (*) In OP_CALL, if (B == 0) then B = top - A. If (C == 0), then
-  'top' is set to last_result+1, so next open instruction (OP_CALL,
-  OP_RETURN*, OP_SETLIST) may use 'top'.
+	(*) In OP_CALL, if (B == 0) then B = top - A. If (C == 0), then
+	'top' is set to last_result+1, so next open instruction (OP_CALL,
+	OP_RETURN*, OP_SETLIST) may use 'top'.
 
-  (*) In OP_VARARG, if (C == 0) then use actual number of varargs and
-  set top (like in OP_CALL with C == 0). 'k' means function has a
-  vararg table, which is in R[B].
+	(*) In OP_VARARG, if (C == 0) then use actual number of varargs and
+	set top (like in OP_CALL with C == 0). 'k' means function has a
+	vararg table, which is in R[B].
 
-  (*) In OP_RETURN, if (B == 0) then return up to 'top'.
+	(*) In OP_RETURN, if (B == 0) then return up to 'top'.
 
-  (*) In OP_LOADKX and OP_NEWTABLE, the next instruction is always
-  OP_EXTRAARG.
+	(*) In OP_LOADKX and OP_NEWTABLE, the next instruction is always
+	OP_EXTRAARG.
 
-  (*) In OP_SETLIST, if (B == 0) then real B = 'top'; if k, then
-  real C = EXTRAARG _ C (the bits of EXTRAARG concatenated with the
-  bits of C).
+	(*) In OP_SETLIST, if (B == 0) then real B = 'top'; if k, then
+	real C = EXTRAARG _ C (the bits of EXTRAARG concatenated with the
+	bits of C).
 
-  (*) In OP_NEWTABLE, vB is log2 of the hash size (which is always a
-  power of 2) plus 1, or zero for size zero. If not k, the array size
-  is vC. Otherwise, the array size is EXTRAARG _ vC.
+	(*) In OP_NEWTABLE, vB is log2 of the hash size (which is always a
+	power of 2) plus 1, or zero for size zero. If not k, the array size
+	is vC. Otherwise, the array size is EXTRAARG _ vC.
 
-  (*) In OP_ERRNNIL, (Bx == 0) means index of global name doesn't
-  fit in Bx. (So, that name is not available for the error message.)
+	(*) In OP_ERRNNIL, (Bx == 0) means index of global name doesn't
+	fit in Bx. (So, that name is not available for the error message.)
 
-  (*) For comparisons, k specifies what condition the test should accept
-  (true or false).
+	(*) For comparisons, k specifies what condition the test should accept
+	(true or false).
 
-  (*) In OP_MMBINI/OP_MMBINK, k means the arguments were flipped
-  (the constant is the first operand).
+	(*) In OP_MMBINI/OP_MMBINK, k means the arguments were flipped
+	(the constant is the first operand).
 
-  (*) All comparison and test instructions assume that the instruction
-  being skipped (pc++) is a jump.
+	(*) All comparison and test instructions assume that the instruction
+	being skipped (pc++) is a jump.
 
-  (*) In instructions OP_RETURN/OP_TAILCALL, 'k' specifies that the
-  function builds upvalues, which may need to be closed. C > 0 means
-  the function has hidden vararg arguments, so that its 'func' must be
-  corrected before returning; in this case, (C - 1) is its number of
-  fixed parameters.
+	(*) In instructions OP_RETURN/OP_TAILCALL, 'k' specifies that the
+	function builds upvalues, which may need to be closed. C > 0 means
+	the function has hidden vararg arguments, so that its 'func' must be
+	corrected before returning; in this case, (C - 1) is its number of
+	fixed parameters.
 
-  (*) In comparisons with an immediate operand, C signals whether the
-  original operand was a float. (It must be corrected in case of
-  metamethods.)
+	(*) In comparisons with an immediate operand, C signals whether the
+	original operand was a float. (It must be corrected in case of
+	metamethods.)
 
 ===========================================================================*/
 

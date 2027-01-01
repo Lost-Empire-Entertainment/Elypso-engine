@@ -27,15 +27,15 @@ namespace KalaAudio::Core
 		static u32 GetGlobalID();
 		static void SetGlobalID(u32 newID);
 		
-        KNODISCARD
-        static path GetExePath();
+		KNODISCARD
+		static path GetExePath();
 
-        static void SetExternalHandler(function<void(string, string, const source_location&)>&& newExternalHandler);
+		static void SetExternalHandler(function<void(string, string, const source_location&)>&& newExternalHandler);
 
-        KNORETURN
-        static void ForceClose(
-            string_view title,
-            string_view reason,
-            const source_location& location = source_location::current());
+		KNORETURN
+		static void ForceClose(
+			string_view title,
+			string_view reason,
+			const source_location& location = source_location::current());
 	};
 }

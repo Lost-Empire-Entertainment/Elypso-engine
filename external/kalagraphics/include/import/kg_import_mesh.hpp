@@ -20,86 +20,86 @@
 
 namespace KalaGraphics::Import
 {
-    using KalaHeaders::KalaMath::vec2;
-    using KalaHeaders::KalaMath::vec4;
-    using KalaHeaders::KalaMath::Transform3D;
+	using KalaHeaders::KalaMath::vec2;
+	using KalaHeaders::KalaMath::vec4;
+	using KalaHeaders::KalaMath::Transform3D;
 
-    using KalaGraphics::Core::KalaGraphicsRegistry;
+	using KalaGraphics::Core::KalaGraphicsRegistry;
 
-    using KalaGraphics::Graphics::Vertex;
-    using KalaGraphics::Graphics::AlphaMode;
-    using KalaGraphics::Graphics::TextureFilterMode;
+	using KalaGraphics::Graphics::Vertex;
+	using KalaGraphics::Graphics::AlphaMode;
+	using KalaGraphics::Graphics::TextureFilterMode;
 
-    using KalaGraphics::Import::ImportTextureData;
+	using KalaGraphics::Import::ImportTextureData;
 
-    using std::string;
-    using std::vector;
-    using std::filesystem::path;
+	using std::string;
+	using std::vector;
+	using std::filesystem::path;
 
-    struct ImportMeshData
-    {
-        vector<Vertex> vertices{};
-        vector<u32> indices{};
-    };
+	struct ImportMeshData
+	{
+		vector<Vertex> vertices{};
+		vector<u32> indices{};
+	};
 
-    struct ImportMaterialData
-    {
-        string materialName{};
-        //RGBA color, defaults to white opaque
-        vec4 baseColor{ 1.0f };
+	struct ImportMaterialData
+	{
+		string materialName{};
+		//RGBA color, defaults to white opaque
+		vec4 baseColor{ 1.0f };
 
-        AlphaMode alphaMode{};
-        f32 alphaCutoff{};
+		AlphaMode alphaMode{};
+		f32 alphaCutoff{};
 
-        ImportTextureData textureData{};
+		ImportTextureData textureData{};
 
-        //TODO: add material slots...
-    };
+		//TODO: add material slots...
+	};
 
-    struct ImportPrimitiveData
-    {
-        ImportMeshData meshData{};
-        ImportMaterialData matData{};
+	struct ImportPrimitiveData
+	{
+		ImportMeshData meshData{};
+		ImportMaterialData matData{};
 
-        //TODO: add import anim, bone data etc...
-    };
+		//TODO: add import anim, bone data etc...
+	};
 
-    struct ImportNodeData
-    {
-        string nodeName{};
-        Transform3D transform{};
-        
-        vector<ImportPrimitiveData> primitiveData{};
-    };
+	struct ImportNodeData
+	{
+		string nodeName{};
+		Transform3D transform{};
+		
+		vector<ImportPrimitiveData> primitiveData{};
+	};
 
-    class LIB_API ImportMesh
-    {
-    friend struct KalaGraphicsRegistry<ImportMesh>;
-    public:
-        KNODISCARD
+	class LIB_API ImportMesh
+	{
+	friend struct KalaGraphicsRegistry<ImportMesh>;
+	public:
+		KNODISCARD
 		static KalaGraphicsRegistry<ImportMesh>& GetRegistry();
 
-        KNODISCARD
+		KNODISCARD
 		static ImportMesh* Initialize(path&& meshPath);
 
-        KNODISCARD
+		KNODISCARD
 		static ImportMesh* Initialize(vector<u8>&& meshData);
 
-        KNODISCARD
+		KNODISCARD
 		u32 GetID() const;
 
-        KNODISCARD
+		KNODISCARD
 		const path& GetMeshPath() const;
-        KNODISCARD
+		KNODISCARD
 		const vector<ImportNodeData>& GetMeshData() const;
 
-        void Destroy();
-    private:
-        ~ImportMesh();
+		void Destroy();
+	private:
+		~ImportMesh();
 
-        u32 ID{};
+		u32 ID{};
 
-        path meshPath{};
-        vector<ImportNodeData> nodeData{};
-    };
+		path meshPath{};
+		vector<ImportNodeData> nodeData{};
+	};
 }

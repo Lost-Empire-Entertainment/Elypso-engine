@@ -1,28 +1,28 @@
 /*
- * Copyright © 2018 Adobe Inc.
- *
- *  This is part of HarfBuzz, a text shaping library.
- *
- * Permission is hereby granted, without written agreement and without
- * license or royalty fees, to use, copy, modify, and distribute this
- * software and its documentation for any purpose, provided that the
- * above copyright notice and the following two paragraphs appear in
- * all copies of this software.
- *
- * IN NO EVENT SHALL THE COPYRIGHT HOLDER BE LIABLE TO ANY PARTY FOR
- * DIRECT, INDIRECT, SPECIAL, INCIDENTAL, OR CONSEQUENTIAL DAMAGES
- * ARISING OUT OF THE USE OF THIS SOFTWARE AND ITS DOCUMENTATION, EVEN
- * IF THE COPYRIGHT HOLDER HAS BEEN ADVISED OF THE POSSIBILITY OF SUCH
- * DAMAGE.
- *
- * THE COPYRIGHT HOLDER SPECIFICALLY DISCLAIMS ANY WARRANTIES, INCLUDING,
- * BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND
- * FITNESS FOR A PARTICULAR PURPOSE.  THE SOFTWARE PROVIDED HEREUNDER IS
- * ON AN "AS IS" BASIS, AND THE COPYRIGHT HOLDER HAS NO OBLIGATION TO
- * PROVIDE MAINTENANCE, SUPPORT, UPDATES, ENHANCEMENTS, OR MODIFICATIONS.
- *
- * Adobe Author(s): Michiharu Ariza
- */
+	* Copyright © 2018 Adobe Inc.
+	*
+	*  This is part of HarfBuzz, a text shaping library.
+	*
+	* Permission is hereby granted, without written agreement and without
+	* license or royalty fees, to use, copy, modify, and distribute this
+	* software and its documentation for any purpose, provided that the
+	* above copyright notice and the following two paragraphs appear in
+	* all copies of this software.
+	*
+	* IN NO EVENT SHALL THE COPYRIGHT HOLDER BE LIABLE TO ANY PARTY FOR
+	* DIRECT, INDIRECT, SPECIAL, INCIDENTAL, OR CONSEQUENTIAL DAMAGES
+	* ARISING OUT OF THE USE OF THIS SOFTWARE AND ITS DOCUMENTATION, EVEN
+	* IF THE COPYRIGHT HOLDER HAS BEEN ADVISED OF THE POSSIBILITY OF SUCH
+	* DAMAGE.
+	*
+	* THE COPYRIGHT HOLDER SPECIFICALLY DISCLAIMS ANY WARRANTIES, INCLUDING,
+	* BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND
+	* FITNESS FOR A PARTICULAR PURPOSE.  THE SOFTWARE PROVIDED HEREUNDER IS
+	* ON AN "AS IS" BASIS, AND THE COPYRIGHT HOLDER HAS NO OBLIGATION TO
+	* PROVIDE MAINTENANCE, SUPPORT, UPDATES, ENHANCEMENTS, OR MODIFICATIONS.
+	*
+	* Adobe Author(s): Michiharu Ariza
+	*/
 #ifndef HB_CFF_INTERP_COMMON_HH
 #define HB_CFF_INTERP_COMMON_HH
 
@@ -219,396 +219,396 @@ inline unsigned int OpCode_Size (op_code_t op) { return Is_OpCode_ESC (op) ? 2: 
 
 struct number_t
 {
-  void set_int (int v)       { value = v; }
-  bool to_int (int *v) const
-  {
-    if (unlikely (!(value >= INT_MIN && value <= INT_MAX)))
-    {
-      *v = 0;
-      return false;
-    }
-    *v = (int) value;
-    return true;
-  }
-  int to_int () const
-  {
-    int v;
-    if (likely (to_int (&v))) return v;
-    return value < 0 ? INT_MIN : value > 0 ? INT_MAX : 0;
-  }
+	void set_int (int v)       { value = v; }
+	bool to_int (int *v) const
+	{
+		if (unlikely (!(value >= INT_MIN && value <= INT_MAX)))
+		{
+			*v = 0;
+			return false;
+		}
+		*v = (int) value;
+		return true;
+	}
+	int to_int () const
+	{
+		int v;
+		if (likely (to_int (&v))) return v;
+		return value < 0 ? INT_MIN : value > 0 ? INT_MAX : 0;
+	}
 
-  void set_fixed (int32_t v) { value = v / 65536.0; }
-  int32_t to_fixed () const
-  { return (int32_t) hb_clamp (value * 65536.0, (double) INT32_MIN, (double) INT32_MAX); }
+	void set_fixed (int32_t v) { value = v / 65536.0; }
+	int32_t to_fixed () const
+	{ return (int32_t) hb_clamp (value * 65536.0, (double) INT32_MIN, (double) INT32_MAX); }
 
-  void set_real (double v)   { value = v; }
-  double to_real () const    { return value; }
+	void set_real (double v)   { value = v; }
+	double to_real () const    { return value; }
 
-  bool in_int_range () const
-  { return value >= INT16_MIN && value <= INT16_MAX && (double) (int16_t) value == value; }
+	bool in_int_range () const
+	{ return value >= INT16_MIN && value <= INT16_MAX && (double) (int16_t) value == value; }
 
-  bool operator >  (const number_t &n) const { return value > n.to_real (); }
-  bool operator <  (const number_t &n) const { return n > *this; }
-  bool operator >= (const number_t &n) const { return !(*this < n); }
-  bool operator <= (const number_t &n) const { return !(*this > n); }
+	bool operator >  (const number_t &n) const { return value > n.to_real (); }
+	bool operator <  (const number_t &n) const { return n > *this; }
+	bool operator >= (const number_t &n) const { return !(*this < n); }
+	bool operator <= (const number_t &n) const { return !(*this > n); }
 
-  const number_t &operator += (const number_t &n)
-  {
-    set_real (to_real () + n.to_real ());
+	const number_t &operator += (const number_t &n)
+	{
+		set_real (to_real () + n.to_real ());
 
-    return *this;
-  }
+		return *this;
+	}
 
-  protected:
-  double value = 0.;
+	protected:
+	double value = 0.;
 };
 
 /* byte string */
 struct UnsizedByteStr : UnsizedArrayOf <HBUINT8>
 {
-  hb_ubytes_t as_ubytes (unsigned l) const
-  { return hb_ubytes_t ((const unsigned char *) this, l); }
+	hb_ubytes_t as_ubytes (unsigned l) const
+	{ return hb_ubytes_t ((const unsigned char *) this, l); }
 
-  // encode 2-byte int (Dict/CharString) or 4-byte int (Dict)
-  template <typename T, typename V>
-  static bool serialize_int (hb_serialize_context_t *c, op_code_t intOp, V value)
-  {
-    TRACE_SERIALIZE (this);
+	// encode 2-byte int (Dict/CharString) or 4-byte int (Dict)
+	template <typename T, typename V>
+	static bool serialize_int (hb_serialize_context_t *c, op_code_t intOp, V value)
+	{
+		TRACE_SERIALIZE (this);
 
-    HBUINT8 *p = c->allocate_size<HBUINT8> (1);
-    if (unlikely (!p)) return_trace (false);
-    *p = intOp;
+		HBUINT8 *p = c->allocate_size<HBUINT8> (1);
+		if (unlikely (!p)) return_trace (false);
+		*p = intOp;
 
-    T *ip = c->allocate_size<T> (T::static_size);
-    if (unlikely (!ip)) return_trace (false);
-    return_trace (c->check_assign (*ip, value, HB_SERIALIZE_ERROR_INT_OVERFLOW));
-  }
+		T *ip = c->allocate_size<T> (T::static_size);
+		if (unlikely (!ip)) return_trace (false);
+		return_trace (c->check_assign (*ip, value, HB_SERIALIZE_ERROR_INT_OVERFLOW));
+	}
 
-  template <typename V>
-  static bool serialize_int4 (hb_serialize_context_t *c, V value)
-  { return serialize_int<HBINT32> (c, OpCode_longintdict, value); }
+	template <typename V>
+	static bool serialize_int4 (hb_serialize_context_t *c, V value)
+	{ return serialize_int<HBINT32> (c, OpCode_longintdict, value); }
 
-  template <typename V>
-  static bool serialize_int2 (hb_serialize_context_t *c, V value)
-  { return serialize_int<HBINT16> (c, OpCode_shortint, value); }
+	template <typename V>
+	static bool serialize_int2 (hb_serialize_context_t *c, V value)
+	{ return serialize_int<HBINT16> (c, OpCode_shortint, value); }
 
-  /* Defining null_size allows a Null object may be created. Should be safe because:
-   * A descendent struct Dict uses a Null pointer to indicate a missing table,
-   * checked before access.
-   */
-  DEFINE_SIZE_MIN(0);
+	/* Defining null_size allows a Null object may be created. Should be safe because:
+		* A descendent struct Dict uses a Null pointer to indicate a missing table,
+		* checked before access.
+		*/
+	DEFINE_SIZE_MIN(0);
 };
 
 /* A byte string associated with the current offset and an error condition */
 struct byte_str_ref_t
 {
-  byte_str_ref_t ()
-    : str () {}
+	byte_str_ref_t ()
+		: str () {}
 
-  byte_str_ref_t (const hb_ubytes_t &str_, unsigned int offset_ = 0)
-    : str (str_) { set_offset (offset_); }
+	byte_str_ref_t (const hb_ubytes_t &str_, unsigned int offset_ = 0)
+		: str (str_) { set_offset (offset_); }
 
-  void reset (const hb_ubytes_t &str_, unsigned int offset_ = 0)
-  {
-    str = str_;
-    set_offset (offset_);
-  }
+	void reset (const hb_ubytes_t &str_, unsigned int offset_ = 0)
+	{
+		str = str_;
+		set_offset (offset_);
+	}
 
-  const unsigned char& operator [] (int i) {
-    if (unlikely ((unsigned int) (get_offset () + i) >= str.length))
-    {
-      set_error ();
-      return Null (unsigned char);
-    }
-    return str.arrayZ[get_offset () + i];
-  }
+	const unsigned char& operator [] (int i) {
+		if (unlikely ((unsigned int) (get_offset () + i) >= str.length))
+		{
+			set_error ();
+			return Null (unsigned char);
+		}
+		return str.arrayZ[get_offset () + i];
+	}
 
-  unsigned char head_unchecked () const { return str.arrayZ[get_offset ()]; }
+	unsigned char head_unchecked () const { return str.arrayZ[get_offset ()]; }
 
-  /* Conversion to hb_ubytes_t */
-  operator hb_ubytes_t () const { return str.sub_array (get_offset ()); }
+	/* Conversion to hb_ubytes_t */
+	operator hb_ubytes_t () const { return str.sub_array (get_offset ()); }
 
-  hb_ubytes_t sub_array (unsigned int offset_, unsigned int len_) const
-  { return str.sub_array (offset_, len_); }
+	hb_ubytes_t sub_array (unsigned int offset_, unsigned int len_) const
+	{ return str.sub_array (offset_, len_); }
 
-  bool avail (unsigned int count=1) const
-  { return get_offset () + count <= str.length; }
-  void inc (unsigned int count=1)
-  {
-    /* Automatically puts us in error if count is out-of-range. */
-    set_offset (get_offset () + count);
-  }
+	bool avail (unsigned int count=1) const
+	{ return get_offset () + count <= str.length; }
+	void inc (unsigned int count=1)
+	{
+		/* Automatically puts us in error if count is out-of-range. */
+		set_offset (get_offset () + count);
+	}
 
-  /* We (ab)use ubytes backwards_length as a cursor (called offset),
-   * as well as to store error condition. */
+	/* We (ab)use ubytes backwards_length as a cursor (called offset),
+		* as well as to store error condition. */
 
-  unsigned get_offset () const { return str.backwards_length; }
-  void set_offset (unsigned offset) { str.backwards_length = offset; }
+	unsigned get_offset () const { return str.backwards_length; }
+	void set_offset (unsigned offset) { str.backwards_length = offset; }
 
-  void set_error ()      { str.backwards_length = str.length + 1; }
-  bool in_error () const { return str.backwards_length > str.length; }
+	void set_error ()      { str.backwards_length = str.length + 1; }
+	bool in_error () const { return str.backwards_length > str.length; }
 
-  unsigned total_size () const { return str.length; }
+	unsigned total_size () const { return str.length; }
 
-  protected:
-  hb_ubytes_t       str;
+	protected:
+	hb_ubytes_t       str;
 };
 
 /* stack */
 template <typename ELEM, int LIMIT>
 struct cff_stack_t
 {
-  ELEM& operator [] (unsigned int i)
-  {
-    if (unlikely (i >= length))
-    {
-      set_error ();
-      return Crap (ELEM);
-    }
-    return arrayZ[i];
-  }
+	ELEM& operator [] (unsigned int i)
+	{
+		if (unlikely (i >= length))
+		{
+			set_error ();
+			return Crap (ELEM);
+		}
+		return arrayZ[i];
+	}
 
-  void push (const ELEM &v)
-  {
-    if (likely (length < LIMIT))
-      arrayZ[length++] = v;
-    else
-      set_error ();
-  }
-  ELEM &push ()
-  {
-    if (likely (length < LIMIT))
-      return arrayZ[length++];
-    else
-    {
-      set_error ();
-      return Crap (ELEM);
-    }
-  }
+	void push (const ELEM &v)
+	{
+		if (likely (length < LIMIT))
+			arrayZ[length++] = v;
+		else
+			set_error ();
+	}
+	ELEM &push ()
+	{
+		if (likely (length < LIMIT))
+			return arrayZ[length++];
+		else
+		{
+			set_error ();
+			return Crap (ELEM);
+		}
+	}
 
-  ELEM& pop ()
-  {
-    if (likely (length > 0))
-      return arrayZ[--length];
-    else
-    {
-      set_error ();
-      return Crap (ELEM);
-    }
-  }
-  void pop (unsigned int n)
-  {
-    if (likely (length >= n))
-      length -= n;
-    else
-      set_error ();
-  }
+	ELEM& pop ()
+	{
+		if (likely (length > 0))
+			return arrayZ[--length];
+		else
+		{
+			set_error ();
+			return Crap (ELEM);
+		}
+	}
+	void pop (unsigned int n)
+	{
+		if (likely (length >= n))
+			length -= n;
+		else
+			set_error ();
+	}
 
-  const ELEM& peek ()
-  {
-    if (unlikely (length == 0))
-    {
-      set_error ();
-      return Null (ELEM);
-    }
-    return arrayZ[length - 1];
-  }
+	const ELEM& peek ()
+	{
+		if (unlikely (length == 0))
+		{
+			set_error ();
+			return Null (ELEM);
+		}
+		return arrayZ[length - 1];
+	}
 
-  void unpop ()
-  {
-    if (likely (length < LIMIT))
-      length++;
-    else
-      set_error ();
-  }
+	void unpop ()
+	{
+		if (likely (length < LIMIT))
+			length++;
+		else
+			set_error ();
+	}
 
-  void clear () { length = 0; }
+	void clear () { length = 0; }
 
-  bool in_error () const { return (error); }
-  void set_error ()      { error = true; }
+	bool in_error () const { return (error); }
+	void set_error ()      { error = true; }
 
-  unsigned int get_count () const { return length; }
-  bool is_empty () const          { return !length; }
+	unsigned int get_count () const { return length; }
+	bool is_empty () const          { return !length; }
 
-  hb_array_t<const ELEM> sub_array (unsigned start, unsigned length) const
-  { return hb_array_t<const ELEM> (arrayZ).sub_array (start, length); }
+	hb_array_t<const ELEM> sub_array (unsigned start, unsigned length) const
+	{ return hb_array_t<const ELEM> (arrayZ).sub_array (start, length); }
 
-  bool error = false;
-  unsigned int length = 0;
-  ELEM arrayZ[LIMIT];
+	bool error = false;
+	unsigned int length = 0;
+	ELEM arrayZ[LIMIT];
 };
 
 /* argument stack */
 template <typename ARG=number_t>
 struct arg_stack_t : cff_stack_t<ARG, 513>
 {
-  void push_int (int v)
-  {
-    ARG &n = S::push ();
-    n.set_int (v);
-  }
+	void push_int (int v)
+	{
+		ARG &n = S::push ();
+		n.set_int (v);
+	}
 
-  void push_fixed (int32_t v)
-  {
-    ARG &n = S::push ();
-    n.set_fixed (v);
-  }
+	void push_fixed (int32_t v)
+	{
+		ARG &n = S::push ();
+		n.set_fixed (v);
+	}
 
-  void push_real (double v)
-  {
-    ARG &n = S::push ();
-    n.set_real (v);
-  }
+	void push_real (double v)
+	{
+		ARG &n = S::push ();
+		n.set_real (v);
+	}
 
-  ARG& pop_num () { return this->pop (); }
+	ARG& pop_num () { return this->pop (); }
 
-  int pop_int ()
-  {
-    int v;
-    if (unlikely (!this->pop ().to_int (&v)))
-      S::set_error ();
-    return v;
-  }
+	int pop_int ()
+	{
+		int v;
+		if (unlikely (!this->pop ().to_int (&v)))
+			S::set_error ();
+		return v;
+	}
 
-  unsigned int pop_uint ()
-  {
-    int i = pop_int ();
-    if (unlikely (i < 0))
-    {
-      i = 0;
-      S::set_error ();
-    }
-    return (unsigned) i;
-  }
+	unsigned int pop_uint ()
+	{
+		int i = pop_int ();
+		if (unlikely (i < 0))
+		{
+			i = 0;
+			S::set_error ();
+		}
+		return (unsigned) i;
+	}
 
-  void push_longint_from_substr (byte_str_ref_t& str_ref)
-  {
-    push_int ((str_ref[0] << 24) | (str_ref[1] << 16) | (str_ref[2] << 8) | (str_ref[3]));
-    str_ref.inc (4);
-  }
+	void push_longint_from_substr (byte_str_ref_t& str_ref)
+	{
+		push_int ((str_ref[0] << 24) | (str_ref[1] << 16) | (str_ref[2] << 8) | (str_ref[3]));
+		str_ref.inc (4);
+	}
 
-  bool push_fixed_from_substr (byte_str_ref_t& str_ref)
-  {
-    if (unlikely (!str_ref.avail (4)))
-      return false;
-    push_fixed ((int32_t)*(const HBUINT32*)&str_ref[0]);
-    str_ref.inc (4);
-    return true;
-  }
+	bool push_fixed_from_substr (byte_str_ref_t& str_ref)
+	{
+		if (unlikely (!str_ref.avail (4)))
+			return false;
+		push_fixed ((int32_t)*(const HBUINT32*)&str_ref[0]);
+		str_ref.inc (4);
+		return true;
+	}
 
-  private:
-  typedef cff_stack_t<ARG, 513> S;
+	private:
+	typedef cff_stack_t<ARG, 513> S;
 };
 
 /* an operator prefixed by its operands in a byte string */
 struct op_str_t
 {
-  /* This used to have a hb_ubytes_t. Using a pointer and length
-   * in a particular order, saves 8 bytes in this struct and more
-   * in our parsed_cs_op_t subclass. */
+	/* This used to have a hb_ubytes_t. Using a pointer and length
+		* in a particular order, saves 8 bytes in this struct and more
+		* in our parsed_cs_op_t subclass. */
 
-  const unsigned char *ptr = nullptr;
+	const unsigned char *ptr = nullptr;
 
-  op_code_t  op = OpCode_Invalid;
+	op_code_t  op = OpCode_Invalid;
 
-  uint8_t length = 0;
+	uint8_t length = 0;
 };
 
 /* base of OP_SERIALIZER */
 struct op_serializer_t
 {
-  protected:
-  bool copy_opstr (hb_serialize_context_t *c, const op_str_t& opstr) const
-  {
-    TRACE_SERIALIZE (this);
+	protected:
+	bool copy_opstr (hb_serialize_context_t *c, const op_str_t& opstr) const
+	{
+		TRACE_SERIALIZE (this);
 
-    unsigned char *d = c->allocate_size<unsigned char> (opstr.length);
-    if (unlikely (!d)) return_trace (false);
-    /* Faster than hb_memcpy for small strings. */
-    for (unsigned i = 0; i < opstr.length; i++)
-      d[i] = opstr.ptr[i];
-    return_trace (true);
-  }
+		unsigned char *d = c->allocate_size<unsigned char> (opstr.length);
+		if (unlikely (!d)) return_trace (false);
+		/* Faster than hb_memcpy for small strings. */
+		for (unsigned i = 0; i < opstr.length; i++)
+			d[i] = opstr.ptr[i];
+		return_trace (true);
+	}
 };
 
 template <typename VAL>
 struct parsed_values_t
 {
-  void init ()
-  {
-    opStart = 0;
-    values.init ();
-  }
-  void fini () { values.fini (); }
+	void init ()
+	{
+		opStart = 0;
+		values.init ();
+	}
+	void fini () { values.fini (); }
 
-  void alloc (unsigned n)
-  {
-    values.alloc_exact (n);
-  }
+	void alloc (unsigned n)
+	{
+		values.alloc_exact (n);
+	}
 
-  void add_op (op_code_t op, const byte_str_ref_t& str_ref = byte_str_ref_t (), const VAL &v = VAL ())
-  {
-    VAL *val = values.push (v);
-    val->op = op;
-    auto arr = str_ref.sub_array (opStart, str_ref.get_offset () - opStart);
-    val->ptr = arr.arrayZ;
-    val->length = arr.length;
-    opStart = str_ref.get_offset ();
-  }
+	void add_op (op_code_t op, const byte_str_ref_t& str_ref = byte_str_ref_t (), const VAL &v = VAL ())
+	{
+		VAL *val = values.push (v);
+		val->op = op;
+		auto arr = str_ref.sub_array (opStart, str_ref.get_offset () - opStart);
+		val->ptr = arr.arrayZ;
+		val->length = arr.length;
+		opStart = str_ref.get_offset ();
+	}
 
-  bool has_op (op_code_t op) const
-  {
-    for (const auto& v : values)
-      if (v.op == op) return true;
-    return false;
-  }
+	bool has_op (op_code_t op) const
+	{
+		for (const auto& v : values)
+			if (v.op == op) return true;
+		return false;
+	}
 
-  unsigned get_count () const { return values.length; }
-  const VAL &operator [] (unsigned int i) const { return values[i]; }
+	unsigned get_count () const { return values.length; }
+	const VAL &operator [] (unsigned int i) const { return values[i]; }
 
-  unsigned int       opStart;
-  hb_vector_t<VAL>   values;
+	unsigned int       opStart;
+	hb_vector_t<VAL>   values;
 };
 
 template <typename ARG=number_t>
 struct interp_env_t
 {
-  interp_env_t () {}
-  interp_env_t (const hb_ubytes_t &str_)
-  {
-    str_ref.reset (str_);
-  }
-  bool in_error () const
-  { return str_ref.in_error () || argStack.in_error (); }
+	interp_env_t () {}
+	interp_env_t (const hb_ubytes_t &str_)
+	{
+		str_ref.reset (str_);
+	}
+	bool in_error () const
+	{ return str_ref.in_error () || argStack.in_error (); }
 
-  void set_error () { str_ref.set_error (); }
+	void set_error () { str_ref.set_error (); }
 
-  op_code_t fetch_op ()
-  {
-    op_code_t  op = OpCode_Invalid;
-    if (unlikely (!str_ref.avail ()))
-      return OpCode_Invalid;
-    op = (op_code_t) str_ref.head_unchecked ();
-    str_ref.inc ();
-    if (op == OpCode_escape) {
-      if (unlikely (!str_ref.avail ()))
+	op_code_t fetch_op ()
+	{
+		op_code_t  op = OpCode_Invalid;
+		if (unlikely (!str_ref.avail ()))
+			return OpCode_Invalid;
+		op = (op_code_t) str_ref.head_unchecked ();
+		str_ref.inc ();
+		if (op == OpCode_escape) {
+			if (unlikely (!str_ref.avail ()))
 	return OpCode_Invalid;
-      op = Make_OpCode_ESC (str_ref.head_unchecked ());
-      str_ref.inc ();
-    }
-    return op;
-  }
+			op = Make_OpCode_ESC (str_ref.head_unchecked ());
+			str_ref.inc ();
+		}
+		return op;
+	}
 
-  const ARG& eval_arg (unsigned int i) { return argStack[i]; }
+	const ARG& eval_arg (unsigned int i) { return argStack[i]; }
 
-  ARG& pop_arg () { return argStack.pop (); }
-  void pop_n_args (unsigned int n) { argStack.pop (n); }
+	ARG& pop_arg () { return argStack.pop (); }
+	void pop_n_args (unsigned int n) { argStack.pop (n); }
 
-  void clear_args () { pop_n_args (argStack.get_count ()); }
+	void clear_args () { pop_n_args (argStack.get_count ()); }
 
-  byte_str_ref_t
+	byte_str_ref_t
 		str_ref;
-  arg_stack_t<ARG>
+	arg_stack_t<ARG>
 		argStack;
 };
 
@@ -617,45 +617,45 @@ using num_interp_env_t =  interp_env_t<>;
 template <typename ARG=number_t>
 struct opset_t
 {
-  static void process_op (op_code_t op, interp_env_t<ARG>& env)
-  {
-    switch (op) {
-      case OpCode_shortint:
+	static void process_op (op_code_t op, interp_env_t<ARG>& env)
+	{
+		switch (op) {
+			case OpCode_shortint:
 	env.argStack.push_int ((int16_t)((env.str_ref[0] << 8) | env.str_ref[1]));
 	env.str_ref.inc (2);
 	break;
 
-      case OpCode_TwoBytePosInt0: case OpCode_TwoBytePosInt1:
-      case OpCode_TwoBytePosInt2: case OpCode_TwoBytePosInt3:
+			case OpCode_TwoBytePosInt0: case OpCode_TwoBytePosInt1:
+			case OpCode_TwoBytePosInt2: case OpCode_TwoBytePosInt3:
 	env.argStack.push_int ((int16_t)((op - OpCode_TwoBytePosInt0) * 256 + env.str_ref[0] + 108));
 	env.str_ref.inc ();
 	break;
 
-      case OpCode_TwoByteNegInt0: case OpCode_TwoByteNegInt1:
-      case OpCode_TwoByteNegInt2: case OpCode_TwoByteNegInt3:
+			case OpCode_TwoByteNegInt0: case OpCode_TwoByteNegInt1:
+			case OpCode_TwoByteNegInt2: case OpCode_TwoByteNegInt3:
 	env.argStack.push_int ((-(int16_t)(op - OpCode_TwoByteNegInt0) * 256 - env.str_ref[0] - 108));
 	env.str_ref.inc ();
 	break;
 
-      default:
+			default:
 	/* 1-byte integer */
 	if (likely ((OpCode_OneByteIntFirst <= op) && (op <= OpCode_OneByteIntLast)))
 	{
-	  env.argStack.push_int ((int)op - 139);
+		env.argStack.push_int ((int)op - 139);
 	} else {
-	  /* invalid unknown operator */
-	  env.clear_args ();
+		/* invalid unknown operator */
+		env.clear_args ();
 	}
 	break;
-    }
-  }
+		}
+	}
 };
 
 template <typename ENV>
 struct interpreter_t
 {
-  interpreter_t (ENV& env_) : env (env_) {}
-  ENV& env;
+	interpreter_t (ENV& env_) : env (env_) {}
+	ENV& env;
 };
 
 } /* namespace CFF */

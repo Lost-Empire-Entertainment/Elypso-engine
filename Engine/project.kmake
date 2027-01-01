@@ -14,13 +14,13 @@ standard: "c++20"
 binarytype: "static"
 sources: "src"
 headers:
-    "include",
-    "../external/kalaheaders/include",
-    "../external/kalawindow/include",
-    "../external/kalagraphics/include",
-    "../external/kalaphysics/include",
-    "../external/kalaaudio/include",
-    "../external/kalalua/include"
+	"include",
+	"../external/kalaheaders/include",
+	"../external/kalawindow/include",
+	"../external/kalagraphics/include",
+	"../external/kalaphysics/include",
+	"../external/kalaaudio/include",
+	"../external/kalalua/include"
 defines: "LIB_STATIC"
 warninglevel: "normal"
 customflags: "export-compile-commands"

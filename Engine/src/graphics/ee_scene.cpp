@@ -36,402 +36,402 @@ using std::vector;
 
 namespace ElypsoEngine::Graphics
 {
-    static EngineRegistry<Scene> registry{};
+	static EngineRegistry<Scene> registry{};
 
-    EngineRegistry<Scene>& Scene::GetRegistry() { return registry; }
+	EngineRegistry<Scene>& Scene::GetRegistry() { return registry; }
 
-    Scene* Scene::GetActiveScene(u32 windowID)
-    {
-        EngineWindow* ew{};
-        string err = EngineWindow::GetRegistry().GetContent(windowID, ew);
-        if (!err.empty())
-        {
-            Log::Print(
-                "Failed to get active scene because engine window was invalid! Reason: " + err,
-                "EE_SCENE",
-                LogType::LOG_WARNING);
+	Scene* Scene::GetActiveScene(u32 windowID)
+	{
+		EngineWindow* ew{};
+		string err = EngineWindow::GetRegistry().GetContent(windowID, ew);
+		if (!err.empty())
+		{
+			Log::Print(
+				"Failed to get active scene because engine window was invalid! Reason: " + err,
+				"EE_SCENE",
+				LogType::LOG_WARNING);
 
-            return nullptr;
-        }
+			return nullptr;
+		}
 
-        Scene* scene{};
-        err = registry.GetContent(ew->activeSceneID, scene);
-        if (!err.empty())
-        {
-            KalaWindowCore::ForceClose(
-                "Elypso engine scene error",
-                "Failed to get active scene because engine window '" 
-                + to_string(windowID) + "' active scene was invalid! Reason: " + err);
+		Scene* scene{};
+		err = registry.GetContent(ew->activeSceneID, scene);
+		if (!err.empty())
+		{
+			KalaWindowCore::ForceClose(
+				"Elypso engine scene error",
+				"Failed to get active scene because engine window '" 
+				+ to_string(windowID) + "' active scene was invalid! Reason: " + err);
 
-            return nullptr;
-        }
+			return nullptr;
+		}
 
-        return scene;
-    }
+		return scene;
+	}
 
-    void Scene::LoadScene(string_view title)
-    {
-        Scene* targetScene{};
+	void Scene::LoadScene(string_view title)
+	{
+		Scene* targetScene{};
 
-        for (Scene* s : Scene::GetRegistry().GetAllContent())
-        {
-            if (!s)
-            {
-                KalaWindowCore::ForceClose(
-                    "Elypso Engine scene error",
-                    "Failed to load scene '" + string(title) 
-                    + "' because a nullptr scene was found during scene search!");
-            }
+		for (Scene* s : Scene::GetRegistry().GetAllContent())
+		{
+			if (!s)
+			{
+				KalaWindowCore::ForceClose(
+					"Elypso Engine scene error",
+					"Failed to load scene '" + string(title) 
+					+ "' because a nullptr scene was found during scene search!");
+			}
 
-            if (s->GetTitle() == title)
-            {
-                targetScene = s;
-                break;
-            }
-        }
+			if (s->GetTitle() == title)
+			{
+				targetScene = s;
+				break;
+			}
+		}
 
-        if (!targetScene)
-        {
-            Log::Print(
-                "Failed to load scene '" + string(title) + "' because it was invalid!",
-                "EE_SCENE",
-                LogType::LOG_WARNING);
+		if (!targetScene)
+		{
+			Log::Print(
+				"Failed to load scene '" + string(title) + "' because it was invalid!",
+				"EE_SCENE",
+				LogType::LOG_WARNING);
 
-            return;
-        }
+			return;
+		}
 
-        targetScene->LoadScene();
-    }
+		targetScene->LoadScene();
+	}
 
-    Scene* Scene::Initialize(
-        string_view title,
-        u32 windowID)
-    {
-        EngineWindow* ew{};
-        string err = EngineWindow::GetRegistry().GetContent(windowID, ew);
-        if (!err.empty())
-        {
-            Log::Print(
-                "Failed to create scene for engine window '" + to_string(windowID) 
-                + "' because the engine window was invalid! Reason: " + err,
-                "EE_SCENE",
-                LogType::LOG_WARNING);
+	Scene* Scene::Initialize(
+		string_view title,
+		u32 windowID)
+	{
+		EngineWindow* ew{};
+		string err = EngineWindow::GetRegistry().GetContent(windowID, ew);
+		if (!err.empty())
+		{
+			Log::Print(
+				"Failed to create scene for engine window '" + to_string(windowID) 
+				+ "' because the engine window was invalid! Reason: " + err,
+				"EE_SCENE",
+				LogType::LOG_WARNING);
 
-            return nullptr;
-        }
+			return nullptr;
+		}
 
-        bool outResult{};
-        err = IsStringInRange(
-            title, 
-            MIN_NAME_LENGTH, 
-            MAX_NAME_LENGTH,
-            outResult);
+		bool outResult{};
+		err = IsStringInRange(
+			title, 
+			MIN_NAME_LENGTH, 
+			MAX_NAME_LENGTH,
+			outResult);
 
-        if (!err.empty())
-        {
-            Log::Print(
-                "Failed to create scene for engine window '" 
-                + to_string(windowID) + "'! Reason: " + err,
-                "EE_SCENE",
-                LogType::LOG_WARNING);
+		if (!err.empty())
+		{
+			Log::Print(
+				"Failed to create scene for engine window '" 
+				+ to_string(windowID) + "'! Reason: " + err,
+				"EE_SCENE",
+				LogType::LOG_WARNING);
 
-            return nullptr;
-        }
-        if (!outResult)
-        {
-            Log::Print(
-                "Failed to create scene for engine window '" 
-                + to_string(windowID) + "' because its title length was out of range!",
-                "EE_SCENE",
-                LogType::LOG_WARNING);
+			return nullptr;
+		}
+		if (!outResult)
+		{
+			Log::Print(
+				"Failed to create scene for engine window '" 
+				+ to_string(windowID) + "' because its title length was out of range!",
+				"EE_SCENE",
+				LogType::LOG_WARNING);
 
-            return nullptr;
-        }
+			return nullptr;
+		}
 
-        for (EngineWindow* ew : EngineWindow::GetRegistry().GetAllContent())
-        {
-            if (!ew)
-            {
-                KalaWindowCore::ForceClose(
-                    "Elypso Engine scene error",
-                    "Failed to create scene '" + string(title) 
-                    + "' because a nullptr engine window was found during scene existence check!");
-            }
+		for (EngineWindow* ew : EngineWindow::GetRegistry().GetAllContent())
+		{
+			if (!ew)
+			{
+				KalaWindowCore::ForceClose(
+					"Elypso Engine scene error",
+					"Failed to create scene '" + string(title) 
+					+ "' because a nullptr engine window was found during scene existence check!");
+			}
 
-            for (u32 s : ew->GetSceneIDs())
-            {
-                Scene* sc{};
-                string err = Scene::GetRegistry().GetContent(s, sc);
-                if (!err.empty())
-                {
-                    KalaWindowCore::ForceClose(
-                        "Elypso Engine scene error",
-                        "Failed to create scene because engine window '" 
-                        + to_string(windowID) + " had an invalid scene! Reason: " + err);
-                }
+			for (u32 s : ew->GetSceneIDs())
+			{
+				Scene* sc{};
+				string err = Scene::GetRegistry().GetContent(s, sc);
+				if (!err.empty())
+				{
+					KalaWindowCore::ForceClose(
+						"Elypso Engine scene error",
+						"Failed to create scene because engine window '" 
+						+ to_string(windowID) + " had an invalid scene! Reason: " + err);
+				}
 
-                if (sc->GetTitle() == title)
-                {
-                    Log::Print(
-                        "Failed to create scene '" + string(title) 
-                        + "' because a scene with that title already exists in window '" 
-                        + to_string(ew->GetID()) + "'!",
-                        "EE_SCENE",
-                        LogType::LOG_WARNING);
+				if (sc->GetTitle() == title)
+				{
+					Log::Print(
+						"Failed to create scene '" + string(title) 
+						+ "' because a scene with that title already exists in window '" 
+						+ to_string(ew->GetID()) + "'!",
+						"EE_SCENE",
+						LogType::LOG_WARNING);
 
-                    return nullptr;
-                }
-            }
-        }
+					return nullptr;
+				}
+			}
+		}
 
-        //sync to ensure scene gets the highest id from kw
-        EngineCore::SyncID();
+		//sync to ensure scene gets the highest id from kw
+		EngineCore::SyncID();
 
-        u32 newID = KalaWindowCore::GetGlobalID() + 1;
-        KalaWindowCore::SetGlobalID(newID);
+		u32 newID = KalaWindowCore::GetGlobalID() + 1;
+		KalaWindowCore::SetGlobalID(newID);
 
-        Scene* scenePtr{};
-        err = registry.AddContent(newID, scenePtr);
-        if (!err.empty())
-        {
+		Scene* scenePtr{};
+		err = registry.AddContent(newID, scenePtr);
+		if (!err.empty())
+		{
 			KalaWindowCore::ForceClose(
 				"Elypso engine scene error",
 				"Failed to initialize scene! Reason: " + err);
-        }
+		}
 
-        scenePtr->ID = newID;
-        scenePtr->windowID = windowID;
-        scenePtr->title = title;
+		scenePtr->ID = newID;
+		scenePtr->windowID = windowID;
+		scenePtr->title = title;
 
-        ew->sceneIDs.push_back(newID);
+		ew->sceneIDs.push_back(newID);
 
-        Log::Print(
+		Log::Print(
 			"Created new scene '" + string(title) 
-            + "' with ID '" + to_string(newID) 
-            + "' for engine window '" + to_string(windowID) + "'!",
+			+ "' with ID '" + to_string(newID) 
+			+ "' for engine window '" + to_string(windowID) + "'!",
 			"EE_SCENE",
 			LogType::LOG_SUCCESS);
 
-        return scenePtr;
-    }
+		return scenePtr;
+	}
 
-    u32 Scene::GetID() const { return ID; }
-    u32 Scene::GetWindowID() const { return windowID; }
-    vector<u32> Scene::GetEntityIDs() const { return entityIDs; }
+	u32 Scene::GetID() const { return ID; }
+	u32 Scene::GetWindowID() const { return windowID; }
+	vector<u32> Scene::GetEntityIDs() const { return entityIDs; }
 
-    bool Scene::IsActiveScene() const
-    {
-        for (EngineWindow* ew : EngineWindow::GetRegistry().GetAllContent())
-        {
-            if (!ew)
-            {
-                KalaWindowCore::ForceClose(
-                    "Elypso Engine scene error",
-                    "Failed to check if scene '" + to_string(ID) 
-                    + "' is active because a nullptr engine window was found during scene active check!");
-            }
+	bool Scene::IsActiveScene() const
+	{
+		for (EngineWindow* ew : EngineWindow::GetRegistry().GetAllContent())
+		{
+			if (!ew)
+			{
+				KalaWindowCore::ForceClose(
+					"Elypso Engine scene error",
+					"Failed to check if scene '" + to_string(ID) 
+					+ "' is active because a nullptr engine window was found during scene active check!");
+			}
 
-            if (ew->GetID() != windowID) continue;
+			if (ew->GetID() != windowID) continue;
 
-            if (!ContainsValue(ew->GetSceneIDs(), ID))
-            {
-                KalaWindowCore::ForceClose(
-                    "Elypso Engine scene error",
-                    "Failed to check if scene '" + to_string(ID) 
-                    + "' is active in engine window '" + to_string(windowID) 
-                    + "' because the engine window does not contain the scene even though it should!");
-            }
+			if (!ContainsValue(ew->GetSceneIDs(), ID))
+			{
+				KalaWindowCore::ForceClose(
+					"Elypso Engine scene error",
+					"Failed to check if scene '" + to_string(ID) 
+					+ "' is active in engine window '" + to_string(windowID) 
+					+ "' because the engine window does not contain the scene even though it should!");
+			}
 
-            if (ew->activeSceneID == ID) return true;
-        }
+			if (ew->activeSceneID == ID) return true;
+		}
 
-        return false;
-    }
+		return false;
+	}
 
-    void Scene::SetTitle(string_view newtitle)
-    {
-        bool outResult{};
-        string err = IsStringInRange(
-            newtitle, 
-            MIN_NAME_LENGTH, 
-            MAX_NAME_LENGTH,
-            outResult);
+	void Scene::SetTitle(string_view newtitle)
+	{
+		bool outResult{};
+		string err = IsStringInRange(
+			newtitle, 
+			MIN_NAME_LENGTH, 
+			MAX_NAME_LENGTH,
+			outResult);
 
-        if (!err.empty())
-        {
-            Log::Print(
-                "Failed to update scene '" + to_string(ID) + "' title! Reason: " + err,
-                "EE_SCENE",
-                LogType::LOG_WARNING);
+		if (!err.empty())
+		{
+			Log::Print(
+				"Failed to update scene '" + to_string(ID) + "' title! Reason: " + err,
+				"EE_SCENE",
+				LogType::LOG_WARNING);
 
-            return;
-        }
-        if (!outResult)
-        {
-            Log::Print(
-                "Failed to update scene '" + to_string(ID) 
-                + "' title because the new name length was out of range!",
-                "EE_SCENE",
-                LogType::LOG_WARNING);
+			return;
+		}
+		if (!outResult)
+		{
+			Log::Print(
+				"Failed to update scene '" + to_string(ID) 
+				+ "' title because the new name length was out of range!",
+				"EE_SCENE",
+				LogType::LOG_WARNING);
 
-            return;
-        }
+			return;
+		}
 
-        for (EngineWindow* ew : EngineWindow::GetRegistry().GetAllContent())
-        {
-            if (!ew)
-            {
-                KalaWindowCore::ForceClose(
-                    "Elypso Engine scene error",
-                    "Failed to change scene '" + title 
-                    + "' title because a nullptr engine window was found during scene existence check!");
-            }
+		for (EngineWindow* ew : EngineWindow::GetRegistry().GetAllContent())
+		{
+			if (!ew)
+			{
+				KalaWindowCore::ForceClose(
+					"Elypso Engine scene error",
+					"Failed to change scene '" + title 
+					+ "' title because a nullptr engine window was found during scene existence check!");
+			}
 
-            for (u32 s : ew->GetSceneIDs())
-            {
-                Scene* sc{};
-                string err = Scene::GetRegistry().GetContent(s, sc);
-                if (!err.empty())
-                {
-                    KalaWindowCore::ForceClose(
-                        "Elypso Engine scene error",
-                        "Failed to change scene '" + to_string(ID) + "' title because engine window '" 
-                        + to_string(windowID) + "' had an invalid scene! Reason: " + err);
-                }
+			for (u32 s : ew->GetSceneIDs())
+			{
+				Scene* sc{};
+				string err = Scene::GetRegistry().GetContent(s, sc);
+				if (!err.empty())
+				{
+					KalaWindowCore::ForceClose(
+						"Elypso Engine scene error",
+						"Failed to change scene '" + to_string(ID) + "' title because engine window '" 
+						+ to_string(windowID) + "' had an invalid scene! Reason: " + err);
+				}
 
-                if (sc->GetTitle() == title)
-                {
-                    Log::Print(
-                        "A scene with the title '" + string(newtitle) + "' already exists in window '" + to_string(ew->GetID()) + "'!",
-                        "EE_SCENE",
-                        LogType::LOG_WARNING);
+				if (sc->GetTitle() == title)
+				{
+					Log::Print(
+						"A scene with the title '" + string(newtitle) + "' already exists in window '" + to_string(ew->GetID()) + "'!",
+						"EE_SCENE",
+						LogType::LOG_WARNING);
 
-                    return;
-                }
-            }
-        }
+					return;
+				}
+			}
+		}
 
-        title = newtitle;
+		title = newtitle;
 
-        Log::Print(
-            "Set scene '" + to_string(ID) + "' title to '" + title + "'!",
-            "EE_SCENE",  
-            LogType::LOG_SUCCESS);
-    }
+		Log::Print(
+			"Set scene '" + to_string(ID) + "' title to '" + title + "'!",
+			"EE_SCENE",  
+			LogType::LOG_SUCCESS);
+	}
 
-    const string& Scene::GetTitle() const { return title; }
+	const string& Scene::GetTitle() const { return title; }
 
-    void Scene::LoadScene()
-    {
-        EngineWindow* ew{};
-        string err = EngineWindow::GetRegistry().GetContent(windowID, ew);
-        if (!err.empty())
-        {
-            KalaWindowCore::ForceClose(
-                "Elypso Engine scene error",
-                "Failed to load scene '" + to_string(ID) + "' because engine window '" 
-                + to_string(windowID) + "' was invalid! Reason: " + err);
-        } 
+	void Scene::LoadScene()
+	{
+		EngineWindow* ew{};
+		string err = EngineWindow::GetRegistry().GetContent(windowID, ew);
+		if (!err.empty())
+		{
+			KalaWindowCore::ForceClose(
+				"Elypso Engine scene error",
+				"Failed to load scene '" + to_string(ID) + "' because engine window '" 
+				+ to_string(windowID) + "' was invalid! Reason: " + err);
+		} 
 
-        for (Scene* s : registry.GetAllContent())
-        {
-            if (!s)
-            {
-                KalaWindowCore::ForceClose(
-                    "Elypso Engine scene error",
-                    "Failed to load scene '" + to_string(ID) 
-                    +  "' because an invalid scene was found during scene load!");
-            }
+		for (Scene* s : registry.GetAllContent())
+		{
+			if (!s)
+			{
+				KalaWindowCore::ForceClose(
+					"Elypso Engine scene error",
+					"Failed to load scene '" + to_string(ID) 
+					+  "' because an invalid scene was found during scene load!");
+			}
 
-            if (s->IsActiveScene())
-            {
-                s->Unload();
-                break;
-            }
-        }
+			if (s->IsActiveScene())
+			{
+				s->Unload();
+				break;
+			}
+		}
 
-        ew->activeSceneID = ID;
+		ew->activeSceneID = ID;
 
-        //TODO: load this scene assets here
+		//TODO: load this scene assets here
 
-        Log::Print(
+		Log::Print(
 			"Loaded scene '" + string(title) 
-            + "' with ID '" + to_string(ID) 
-            + "' for engine window '" + to_string(windowID) + "'!",
+			+ "' with ID '" + to_string(ID) 
+			+ "' for engine window '" + to_string(windowID) + "'!",
 			"EE_SCENE",
 			LogType::LOG_SUCCESS);
-    }
+	}
 
-    void Scene::Unload()
-    {
-        for (const u32 eid : entityIDs)
-        {
-            Entity* e{};
-            string err = Entity::GetRegistry().GetContent(eid, e);
-            if (!err.empty())
-            {
-                KalaWindowCore::ForceClose(
-                    "Elypso Engine scene error",
-                    "Failed to clear scene '" + title 
-                    + "' because it had an invalid entity! Reason: " + err);
-            }
+	void Scene::Unload()
+	{
+		for (const u32 eid : entityIDs)
+		{
+			Entity* e{};
+			string err = Entity::GetRegistry().GetContent(eid, e);
+			if (!err.empty())
+			{
+				KalaWindowCore::ForceClose(
+					"Elypso Engine scene error",
+					"Failed to clear scene '" + title 
+					+ "' because it had an invalid entity! Reason: " + err);
+			}
 
-            e->Destroy();
-        }
+			e->Destroy();
+		}
 
-        entityIDs.clear();
-    }
+		entityIDs.clear();
+	}
 
-    void Scene::Destroy()
-    {
-        EngineWindow* ew{};
-        string err = EngineWindow::GetRegistry().GetContent(windowID, ew);
-        if (err.empty())
-        {
-            if (ew->GetSceneIDs().size() > 1
-                && title == GetActiveScene(windowID)->title)
-            {
-                KalaWindowCore::ForceClose(
-                    "Elypso Engine scene error",
-                    "The active scene for engine window '" 
-                    + to_string(windowID) + "' was destroyed!");
-            }
+	void Scene::Destroy()
+	{
+		EngineWindow* ew{};
+		string err = EngineWindow::GetRegistry().GetContent(windowID, ew);
+		if (err.empty())
+		{
+			if (ew->GetSceneIDs().size() > 1
+				&& title == GetActiveScene(windowID)->title)
+			{
+				KalaWindowCore::ForceClose(
+					"Elypso Engine scene error",
+					"The active scene for engine window '" 
+					+ to_string(windowID) + "' was destroyed!");
+			}
 
-            auto it = find(ew->sceneIDs.begin(), ew->sceneIDs.end(), ID);
-            if (it != ew->sceneIDs.end()) ew->sceneIDs.erase(it);
-        }
+			auto it = find(ew->sceneIDs.begin(), ew->sceneIDs.end(), ID);
+			if (it != ew->sceneIDs.end()) ew->sceneIDs.erase(it);
+		}
 
-        for (const u32 eid : entityIDs)
-        {
-            Entity* e{};
-            string err = Entity::GetRegistry().GetContent(eid, e);
-            if (!err.empty())
-            {
-                KalaWindowCore::ForceClose(
-                    "Elypso Engine scene error",
-                    "Failed to destroy scene '" + title
-                    + "' because it had an invalid entity! Reason: " + err);
-            }
+		for (const u32 eid : entityIDs)
+		{
+			Entity* e{};
+			string err = Entity::GetRegistry().GetContent(eid, e);
+			if (!err.empty())
+			{
+				KalaWindowCore::ForceClose(
+					"Elypso Engine scene error",
+					"Failed to destroy scene '" + title
+					+ "' because it had an invalid entity! Reason: " + err);
+			}
 
-            e->Destroy();
-        }
+			e->Destroy();
+		}
 
-        entityIDs.clear();
+		entityIDs.clear();
 
-        err = registry.DestroyContent(ID);
-        if (!err.empty())
-        {
-            KalaWindowCore::ForceClose(
-                "Elypso engine mesh error",
-                "Failed to destroy scene! Reason: " + err);
-        }
-    }
+		err = registry.DestroyContent(ID);
+		if (!err.empty())
+		{
+			KalaWindowCore::ForceClose(
+				"Elypso engine mesh error",
+				"Failed to destroy scene! Reason: " + err);
+		}
+	}
 
-    Scene::~Scene()
-    {
-        Log::Print(
-            "Destroying scene '" + to_string(ID) + "'.",
-            "EE_SCENE",
-            LogType::LOG_INFO);
-    }
+	Scene::~Scene()
+	{
+		Log::Print(
+			"Destroying scene '" + to_string(ID) + "'.",
+			"EE_SCENE",
+			LogType::LOG_INFO);
+	}
 }

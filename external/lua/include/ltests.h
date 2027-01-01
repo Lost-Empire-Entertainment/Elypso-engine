@@ -51,13 +51,13 @@
 
 /* memory-allocator control variables */
 typedef struct Memcontrol {
-  int failnext;
-  unsigned long numblocks;
-  unsigned long total;
-  unsigned long maxmem;
-  unsigned long memlimit;
-  unsigned long countlimit;
-  unsigned long objcount[LUA_NUMTYPES];
+	int failnext;
+	unsigned long numblocks;
+	unsigned long total;
+	unsigned long maxmem;
+	unsigned long memlimit;
+	unsigned long countlimit;
+	unsigned long objcount[LUA_NUMTYPES];
 } Memcontrol;
 
 LUA_API Memcontrol l_memcontrol;
@@ -120,7 +120,7 @@ struct L_EXTRA { int lock; int *plock; };
 LUA_API int luaB_opentests (lua_State *L);
 
 LUA_API void *debug_realloc (void *ud, void *block,
-                             size_t osize, size_t nsize);
+															size_t osize, size_t nsize);
 
 
 #define luaL_newstate()  \

@@ -15,56 +15,56 @@
 
 namespace ElypsoEngine::Graphics
 {
-    using KalaHeaders::KalaMath::vec2;
+	using KalaHeaders::KalaMath::vec2;
 
-    using ElypsoEngine::Core::EngineRegistry;
-    using KalaWindow::Graphics::WindowMode;
-    using KalaWindow::Graphics::WindowState;
+	using ElypsoEngine::Core::EngineRegistry;
+	using KalaWindow::Graphics::WindowMode;
+	using KalaWindow::Graphics::WindowState;
 
-    using std::string;
-    using std::string_view;
-    using std::vector;
-    
-    class LIB_API EngineWindow
-    {
-    friend class Scene;
-    friend struct EngineRegistry<EngineWindow>;
-    public:
-        KNODISCARD
+	using std::string;
+	using std::string_view;
+	using std::vector;
+	
+	class LIB_API EngineWindow
+	{
+	friend class Scene;
+	friend struct EngineRegistry<EngineWindow>;
+	public:
+		KNODISCARD
 		static EngineRegistry<EngineWindow>& GetRegistry();
 
-        //Create a new window
-        KNODISCARD
+		//Create a new window
+		KNODISCARD
 		static EngineWindow* Initialize(
-            string_view windowTitle = "UNASSIGNED TITLE",
-            vec2 pos = 800,
-            vec2 size = { 800, 600 },
-            EngineWindow* parent = nullptr);
+			string_view windowTitle = "UNASSIGNED TITLE",
+			vec2 pos = 800,
+			vec2 size = { 800, 600 },
+			EngineWindow* parent = nullptr);
 
-        KNODISCARD
+		KNODISCARD
 		u32 GetID() const;
-        //Returns the KalaWindow process window ID
-        KNODISCARD
+		//Returns the KalaWindow process window ID
+		KNODISCARD
 		u32 GetWindowContextID() const;
-        //Returns the KalaGraphics context ID
-        KNODISCARD
+		//Returns the KalaGraphics context ID
+		KNODISCARD
 		u32 GetGraphicsContextID() const;
 
-        KNODISCARD
+		KNODISCARD
 		u32 GetActiveSceneID() const;
-        const vector<u32>& GetSceneIDs() const;
+		const vector<u32>& GetSceneIDs() const;
 
-        //Do not call manually, destroy the underlying
-        //process window via GetWindowContextID instead
-        void Destroy();
-    private:
-        ~EngineWindow();
+		//Do not call manually, destroy the underlying
+		//process window via GetWindowContextID instead
+		void Destroy();
+	private:
+		~EngineWindow();
 
-        u32 ID{};
-        u32 windowContextID{};
-        u32 graphicsContextID{};
+		u32 ID{};
+		u32 windowContextID{};
+		u32 graphicsContextID{};
 
-        u32 activeSceneID{};
-        vector<u32> sceneIDs{};
-    };
+		u32 activeSceneID{};
+		vector<u32> sceneIDs{};
+	};
 }

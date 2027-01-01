@@ -51,271 +51,271 @@ namespace ElypsoEngine::Graphics
 
 	EngineRegistry<EngineWindow>& EngineWindow::GetRegistry() { return registry; }
 
-    static void ShutdownCallback(u32 windowID)
-    {
-        EngineWindow* ew{};
-        string err = registry.GetContent(windowID, ew);
-        if (!err.empty())
-        {
-            Log::Print(
-                "Failed to call shutdown callback "
-                "because the engine window was invalid! Reason: " + err,
-                "EE_WINDOW",
-                LogType::LOG_WARNING);
+	static void ShutdownCallback(u32 windowID)
+	{
+		EngineWindow* ew{};
+		string err = registry.GetContent(windowID, ew);
+		if (!err.empty())
+		{
+			Log::Print(
+				"Failed to call shutdown callback "
+				"because the engine window was invalid! Reason: " + err,
+				"EE_WINDOW",
+				LogType::LOG_WARNING);
 
-            return;
-        }
+			return;
+		}
 
-        ew->Destroy();
-    }
+		ew->Destroy();
+	}
 
-    EngineWindow* EngineWindow::Initialize(
-        string_view windowTitle,
-        vec2 pos,
-        vec2 size,
-        EngineWindow* parent)
-    {
-        bool outResult{};
-        string err = IsStringInRange(
-            windowTitle, 
-            MIN_NAME_LENGTH, 
-            MAX_NAME_LENGTH,
-            outResult);
+	EngineWindow* EngineWindow::Initialize(
+		string_view windowTitle,
+		vec2 pos,
+		vec2 size,
+		EngineWindow* parent)
+	{
+		bool outResult{};
+		string err = IsStringInRange(
+			windowTitle, 
+			MIN_NAME_LENGTH, 
+			MAX_NAME_LENGTH,
+			outResult);
 
-        if (!err.empty())
-        {
-            Log::Print(
-                "Failed to initialize engine window! Reason: " + err,
-                "EE_WINDOW",
-                LogType::LOG_WARNING);
+		if (!err.empty())
+		{
+			Log::Print(
+				"Failed to initialize engine window! Reason: " + err,
+				"EE_WINDOW",
+				LogType::LOG_WARNING);
 
-            return nullptr;
-        }
-        if (!outResult)
-        {
-            Log::Print(
-                "Failed to initialize engine window because its name was out of range!",
-                "EE_WINDOW",
-                LogType::LOG_WARNING);
+			return nullptr;
+		}
+		if (!outResult)
+		{
+			Log::Print(
+				"Failed to initialize engine window because its name was out of range!",
+				"EE_WINDOW",
+				LogType::LOG_WARNING);
 
-            return nullptr;
-        }
+			return nullptr;
+		}
 
-        ProcessWindow* pwParent{};
-        if (parent)
-        {
-            string err = ProcessWindow::GetRegistry().GetContent(parent->GetWindowContextID(), pwParent);
-            if (!err.empty())
-            {
-                Log::Print(
-                    "Failed to initialize engine window '" + string(windowTitle) 
-                    + "' because its parent engine window '" + to_string(parent->GetID()) 
-                    + "' process window was invalid! Reason: " + err,
-                    "EE_WINDOW",
-                    LogType::LOG_WARNING);
+		ProcessWindow* pwParent{};
+		if (parent)
+		{
+			string err = ProcessWindow::GetRegistry().GetContent(parent->GetWindowContextID(), pwParent);
+			if (!err.empty())
+			{
+				Log::Print(
+					"Failed to initialize engine window '" + string(windowTitle) 
+					+ "' because its parent engine window '" + to_string(parent->GetID()) 
+					+ "' process window was invalid! Reason: " + err,
+					"EE_WINDOW",
+					LogType::LOG_WARNING);
 
-                return nullptr;
-            }
-        }
+				return nullptr;
+			}
+		}
 
-        //sync for making KW content
-        EngineCore::SyncID();
+		//sync for making KW content
+		EngineCore::SyncID();
 
-        ProcessWindow* pw = ProcessWindow::Initialize(
-            windowTitle,
-            pos,
-            size,
-            pwParent);
+		ProcessWindow* pw = ProcessWindow::Initialize(
+			windowTitle,
+			pos,
+			size,
+			pwParent);
 
-        if (!pw)
-        {
-            Log::Print(
-                "Failed to initialize engine window '" + string(windowTitle) + "' because process window creation failed!",
-                "EE_WINDOW",
-                LogType::LOG_ERROR,
-                2);
+		if (!pw)
+		{
+			Log::Print(
+				"Failed to initialize engine window '" + string(windowTitle) + "' because process window creation failed!",
+				"EE_WINDOW",
+				LogType::LOG_ERROR,
+				2);
 
-            return nullptr;
-        }
+			return nullptr;
+		}
 
-        u32 windowID = pw->GetID();
+		u32 windowID = pw->GetID();
 
-        const WindowData& wData = pw->GetWindowData();
+		const WindowData& wData = pw->GetWindowData();
 #if defined(KWIN_ANY)
-        GraphicsContextData kgData =
-        {
-            .windowID = windowID,
-            .context_window = wData.window
-        };
+		GraphicsContextData kgData =
+		{
+			.windowID = windowID,
+			.context_window = wData.window
+		};
 #else
-        const X11GlobalData& data = Window_Global::GetGlobalData();
+		const X11GlobalData& data = Window_Global::GetGlobalData();
 
-        GraphicsContextData kgData =
-        {
-            .windowID = windowID,
-            .context_display = data.display,
-            .context_window = wData.window
-        };
+		GraphicsContextData kgData =
+		{
+			.windowID = windowID,
+			.context_display = data.display,
+			.context_window = wData.window
+		};
 #endif
 
-        //sync for making KG content
-        EngineCore::SyncID();
+		//sync for making KG content
+		EngineCore::SyncID();
 
-        if (!GraphicsContext::IsInitialized()) GraphicsContext::Initialize(VulkanContext::GetInstance());
+		if (!GraphicsContext::IsInitialized()) GraphicsContext::Initialize(VulkanContext::GetInstance());
 
-        VulkanContext* vkctx{};
-        err = VulkanContext::GetRegistry().GetContent(pw->GetGraphicsContextID(), vkctx);
-        if (!err.empty())
-        {
-            KalaWindowCore::ForceClose(
-                "Elypso engine window error",
-                "Failed to initialize engine window '" + string(windowTitle) 
-                + "' because process window '" + to_string(pw->GetID()) + "' Vulkan context was invalid! Reason: " + err);
-        }
+		VulkanContext* vkctx{};
+		err = VulkanContext::GetRegistry().GetContent(pw->GetGraphicsContextID(), vkctx);
+		if (!err.empty())
+		{
+			KalaWindowCore::ForceClose(
+				"Elypso engine window error",
+				"Failed to initialize engine window '" + string(windowTitle) 
+				+ "' because process window '" + to_string(pw->GetID()) + "' Vulkan context was invalid! Reason: " + err);
+		}
 
-        kgData.context_vk_surface = vkctx->GetSurface();
+		kgData.context_vk_surface = vkctx->GetSurface();
 
-        GraphicsContext* kgctx = GraphicsContext::InitializeInstance(std::move(kgData));
-        if (!kgctx)
-        {
-            Log::Print(
-                "Failed to initialize engine window '" + string(windowTitle) 
-                + "' because graphics context creation failed!",
-                "EE_WINDOW",
-                LogType::LOG_ERROR,
-                2);
+		GraphicsContext* kgctx = GraphicsContext::InitializeInstance(std::move(kgData));
+		if (!kgctx)
+		{
+			Log::Print(
+				"Failed to initialize engine window '" + string(windowTitle) 
+				+ "' because graphics context creation failed!",
+				"EE_WINDOW",
+				LogType::LOG_ERROR,
+				2);
 
-            return nullptr;
-        }
+			return nullptr;
+		}
 
-        Viewport* vp{};
-        err = Viewport::GetRegistry().GetContent(kgctx->GetRootViewportID(), vp);
-        if (!err.empty())
-        {
-            KalaWindowCore::ForceClose(
-                "Elypso engine window error",
-                "Failed to initialize engine window '" + string(windowTitle) 
-                + "' because the graphics context '" + to_string(kgctx->GetID()) + "' root viewport was invalid!");
-        }
+		Viewport* vp{};
+		err = Viewport::GetRegistry().GetContent(kgctx->GetRootViewportID(), vp);
+		if (!err.empty())
+		{
+			KalaWindowCore::ForceClose(
+				"Elypso engine window error",
+				"Failed to initialize engine window '" + string(windowTitle) 
+				+ "' because the graphics context '" + to_string(kgctx->GetID()) + "' root viewport was invalid!");
+		}
 
-        //sync for making EE content
-        EngineCore::SyncID();
+		//sync for making EE content
+		EngineCore::SyncID();
 
-        u32 newID = KalaWindowCore::GetGlobalID() + 1;
-        KalaWindowCore::SetGlobalID(newID);
+		u32 newID = KalaWindowCore::GetGlobalID() + 1;
+		KalaWindowCore::SetGlobalID(newID);
 
-        EngineWindow* windowPtr{};
-        err = registry.AddContent(newID, windowPtr);
-        if (!err.empty())
-        {
+		EngineWindow* windowPtr{};
+		err = registry.AddContent(newID, windowPtr);
+		if (!err.empty())
+		{
 			KalaWindowCore::ForceClose(
 				"Elypso engine window error",
 				"Failed to initialize window! Reason: " + err);
-        }
+		}
 
-        windowPtr->ID = newID;
-        windowPtr->windowContextID = windowID;
-        windowPtr->graphicsContextID = kgctx->GetID();
+		windowPtr->ID = newID;
+		windowPtr->windowContextID = windowID;
+		windowPtr->graphicsContextID = kgctx->GetID();
 
-        pw->SetResizeCallback([kgctx](bool forceRecreate) 
-            {
-                if (forceRecreate)
-                {
-                    bool alreadyRecreated = kgctx->_UpdateInstance();
-                    if (!alreadyRecreated) kgctx->_RecreateSwapchain();
-                }
-                else
-                {
-                    kgctx->RequestRecreateSwapchain();
-                }
-            });
-        pw->SetShutdownCallback([newID](){ ShutdownCallback(newID); });
+		pw->SetResizeCallback([kgctx](bool forceRecreate) 
+			{
+				if (forceRecreate)
+				{
+					bool alreadyRecreated = kgctx->_UpdateInstance();
+					if (!alreadyRecreated) kgctx->_RecreateSwapchain();
+				}
+				else
+				{
+					kgctx->RequestRecreateSwapchain();
+				}
+			});
+		pw->SetShutdownCallback([newID](){ ShutdownCallback(newID); });
 
-        function<bool()> canCloseCallback = EngineCore::GetCanCloseCallback();
-        if (canCloseCallback) pw->SetCanCloseCallback(canCloseCallback);
+		function<bool()> canCloseCallback = EngineCore::GetCanCloseCallback();
+		if (canCloseCallback) pw->SetCanCloseCallback(canCloseCallback);
 
-        Scene* newScene = Scene::Initialize(
-            string(windowTitle) + " scene",
-            newID);
+		Scene* newScene = Scene::Initialize(
+			string(windowTitle) + " scene",
+			newID);
 
-        newScene->LoadScene();
+		newScene->LoadScene();
 
-        Log::Print(
+		Log::Print(
 			"Created new window '" + string(windowTitle) 
-            + "' with ID '" + to_string(newID) 
-            + "' for process window '" + to_string(windowID) + "'!",
+			+ "' with ID '" + to_string(newID) 
+			+ "' for process window '" + to_string(windowID) + "'!",
 			"EE_WINDOW",
 			LogType::LOG_SUCCESS);
 
-        return windowPtr;
-    }
+		return windowPtr;
+	}
 
-    u32 EngineWindow::GetID() const { return ID; }
-    u32 EngineWindow::GetWindowContextID() const { return windowContextID; }
-    u32 EngineWindow::GetGraphicsContextID() const { return graphicsContextID; }
+	u32 EngineWindow::GetID() const { return ID; }
+	u32 EngineWindow::GetWindowContextID() const { return windowContextID; }
+	u32 EngineWindow::GetGraphicsContextID() const { return graphicsContextID; }
 
-    u32 EngineWindow::GetActiveSceneID() const { return activeSceneID; }
-    const vector<u32>& EngineWindow::GetSceneIDs() const { return sceneIDs; }
+	u32 EngineWindow::GetActiveSceneID() const { return activeSceneID; }
+	const vector<u32>& EngineWindow::GetSceneIDs() const { return sceneIDs; }
 
-    void EngineWindow::Destroy()
-    {
-        if (!EngineCore::CanClose())
-        {
+	void EngineWindow::Destroy()
+	{
+		if (!EngineCore::CanClose())
+		{
 			Log::Print(
 				"Skipping engine window '" + to_string(ID) + "' shutdown because shutdown was denied!",
 				"EE_WINDOW",
 				LogType::LOG_WARNING);
 
-            return;
-        }
+			return;
+		}
 
-        if (!EngineCore::HasCalledEngineShutdown()) { ElypsoEngine::Core::Shutdown(); }
+		if (!EngineCore::HasCalledEngineShutdown()) { ElypsoEngine::Core::Shutdown(); }
 
-        for (auto s : sceneIDs)
-        {
-            Scene* sc{};
-            string err = Scene::GetRegistry().GetContent(s, sc);
-            if (!err.empty())
-            {
-                KalaWindowCore::ForceClose(
-                    "Elypso Engine window error",
-                    "Failed to destroy window '" + to_string(ID)
-                    + "' because it had an invalid scene! Reason: " + err);
+		for (auto s : sceneIDs)
+		{
+			Scene* sc{};
+			string err = Scene::GetRegistry().GetContent(s, sc);
+			if (!err.empty())
+			{
+				KalaWindowCore::ForceClose(
+					"Elypso Engine window error",
+					"Failed to destroy window '" + to_string(ID)
+					+ "' because it had an invalid scene! Reason: " + err);
 
-                continue;
-            }
+				continue;
+			}
 
-            sc->Destroy();
-        }
+			sc->Destroy();
+		}
 
-        GraphicsContext* kgctx{};
-        string err = GraphicsContext::GetRegistry().GetContent(graphicsContextID, kgctx);
-        if (!err.empty())
-        {
-            KalaWindowCore::ForceClose(
-                "Elypso Engine window error",
-                "Failed to destroy engine window '" + to_string(ID)
-                + "' because its graphics context was invalid! Reason: " + err);
+		GraphicsContext* kgctx{};
+		string err = GraphicsContext::GetRegistry().GetContent(graphicsContextID, kgctx);
+		if (!err.empty())
+		{
+			KalaWindowCore::ForceClose(
+				"Elypso Engine window error",
+				"Failed to destroy engine window '" + to_string(ID)
+				+ "' because its graphics context was invalid! Reason: " + err);
 
-            return;
-        }
+			return;
+		}
 
-        kgctx->Destroy();
-        
-        err = registry.DestroyContent(ID);
-        if (!err.empty())
-        {
-            KalaWindowCore::ForceClose(
-                "Elypso engine window error",
-                "Failed to destroy window! Reason: " + err);
-        }
-    }
+		kgctx->Destroy();
+		
+		err = registry.DestroyContent(ID);
+		if (!err.empty())
+		{
+			KalaWindowCore::ForceClose(
+				"Elypso engine window error",
+				"Failed to destroy window! Reason: " + err);
+		}
+	}
 
-    EngineWindow::~EngineWindow()
-    {
+	EngineWindow::~EngineWindow()
+	{
 		Log::Print(
 			"Destroying engine window '" + to_string(ID) + "'.",
 			"EE_WINDOW",
 			LogType::LOG_INFO);
-    }
+	}
 }

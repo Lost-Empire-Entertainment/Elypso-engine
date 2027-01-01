@@ -36,76 +36,76 @@ static function<bool()> canCloseCallback{};
 
 namespace ElypsoEngine::Core
 {
-    void EngineCore::SyncID()
-    {
-        u32 highest = KalaWindowCore::GetGlobalID();
+	void EngineCore::SyncID()
+	{
+		u32 highest = KalaWindowCore::GetGlobalID();
 
-        //fix individual desync
+		//fix individual desync
 
-        if (KalaGraphicsCore::GetGlobalID() > highest) highest = KalaGraphicsCore::GetGlobalID();
-        if (KalaPhysicsCore::GetGlobalID() > highest) highest = KalaPhysicsCore::GetGlobalID();
-        if (KalaAudioCore::GetGlobalID() > highest) highest = KalaAudioCore::GetGlobalID();
+		if (KalaGraphicsCore::GetGlobalID() > highest) highest = KalaGraphicsCore::GetGlobalID();
+		if (KalaPhysicsCore::GetGlobalID() > highest) highest = KalaPhysicsCore::GetGlobalID();
+		if (KalaAudioCore::GetGlobalID() > highest) highest = KalaAudioCore::GetGlobalID();
 
-        //bump all to new highest value
+		//bump all to new highest value
 
-        KalaGraphicsCore::SetGlobalID(highest);
-        KalaPhysicsCore::SetGlobalID(highest);
-        KalaAudioCore::SetGlobalID(highest);
+		KalaGraphicsCore::SetGlobalID(highest);
+		KalaPhysicsCore::SetGlobalID(highest);
+		KalaAudioCore::SetGlobalID(highest);
 
-        //and finally sync window id
+		//and finally sync window id
 
-        KalaWindowCore::SetGlobalID(highest);
-    }
+		KalaWindowCore::SetGlobalID(highest);
+	}
 
-    void EngineCore::SetCanCloseCallback(function<bool()> newCanCloseCallback)
-    {
-        canCloseCallback = newCanCloseCallback;
+	void EngineCore::SetCanCloseCallback(function<bool()> newCanCloseCallback)
+	{
+		canCloseCallback = newCanCloseCallback;
 
-        for (EngineWindow* ew : EngineWindow::GetRegistry().GetAllContent())
-        {
-            ProcessWindow* pw{};
+		for (EngineWindow* ew : EngineWindow::GetRegistry().GetAllContent())
+		{
+			ProcessWindow* pw{};
 
-            string err = ProcessWindow::GetRegistry().GetContent(ew->GetWindowContextID(), pw);
-            if (!err.empty())
-            {
-                KalaWindowCore::ForceClose(
-                    "Elypso Engine Core error",
-                    "Failed to set engine window '" + to_string(ew->GetID()) 
-                    + "' process window can close callback because it was invalid! Reason: " + err);
-            }
+			string err = ProcessWindow::GetRegistry().GetContent(ew->GetWindowContextID(), pw);
+			if (!err.empty())
+			{
+				KalaWindowCore::ForceClose(
+					"Elypso Engine Core error",
+					"Failed to set engine window '" + to_string(ew->GetID()) 
+					+ "' process window can close callback because it was invalid! Reason: " + err);
+			}
 
-            pw->SetCanCloseCallback(canCloseCallback);
-        }
-    }
+			pw->SetCanCloseCallback(canCloseCallback);
+		}
+	}
 
-    bool EngineCore::CanClose() { return !canCloseCallback || canCloseCallback(); }
+	bool EngineCore::CanClose() { return !canCloseCallback || canCloseCallback(); }
 
-    bool EngineCore::HasCalledEngineShutdown() { return hasCalledEngineShutdown; }
-    function<bool()> EngineCore::GetCanCloseCallback() { return canCloseCallback; }
+	bool EngineCore::HasCalledEngineShutdown() { return hasCalledEngineShutdown; }
+	function<bool()> EngineCore::GetCanCloseCallback() { return canCloseCallback; }
 
-    void EngineCore::Shutdown()
-    {
-        if (canCloseCallback
-            && !canCloseCallback())
-        {
+	void EngineCore::Shutdown()
+	{
+		if (canCloseCallback
+			&& !canCloseCallback())
+		{
 			Log::Print(
 				"Skipping engine shutdown because shutdown was denied!",
 				"EE_CORE",
 				LogType::LOG_WARNING);
 
-            return;
-        }
+			return;
+		}
 
-        Log::Print(
-            "Shutting down Elypso Engine.",
-            "EE_CORE",
-            LogType::LOG_INFO);
+		Log::Print(
+			"Shutting down Elypso Engine.",
+			"EE_CORE",
+			LogType::LOG_INFO);
 
-        hasCalledEngineShutdown = true;
+		hasCalledEngineShutdown = true;
 
-        ElypsoEngine::Core::Shutdown();
+		ElypsoEngine::Core::Shutdown();
 
-        vector<ProcessWindow*> windows = ProcessWindow::GetRegistry().GetAllContent();
-        for (ProcessWindow* pw : windows) pw->Destroy();
-    }
+		vector<ProcessWindow*> windows = ProcessWindow::GetRegistry().GetAllContent();
+		for (ProcessWindow* pw : windows) pw->Destroy();
+	}
 }

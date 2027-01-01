@@ -9,42 +9,42 @@
 
 namespace KalaGraphics::Graphics
 {
-    using KalaGraphics::Core::KalaGraphicsRegistry;
+	using KalaGraphics::Core::KalaGraphicsRegistry;
 
-    class LIB_API HitTest
-    {
-    friend class GraphicsContext;
-    friend class Viewport;
-    friend class Mesh;
-    friend struct KalaGraphicsRegistry<HitTest>;
-    public:
-        KNODISCARD
+	class LIB_API HitTest
+	{
+	friend class GraphicsContext;
+	friend class Viewport;
+	friend class Mesh;
+	friend struct KalaGraphicsRegistry<HitTest>;
+	public:
+		KNODISCARD
 		static KalaGraphicsRegistry<HitTest>& GetRegistry();
 
-        u32 GetID() const;
-        u32 GetContextID() const;
-        u32 GetViewportID() const;
-        u32 Get3DMeshID() const;
-        u32 Get2DMeshID() const;
-    private:
-        ~HitTest();
+		u32 GetID() const;
+		u32 GetContextID() const;
+		u32 GetViewportID() const;
+		u32 Get3DMeshID() const;
+		u32 Get2DMeshID() const;
+	private:
+		~HitTest();
 
-        void Destroy();
+		void Destroy();
 
-        static HitTest* Initialize(u32 contextID);
+		static HitTest* Initialize(u32 contextID);
 
-        void Update();
+		void Update();
 
-        u32 ID{};
-        u32 contextID{};
+		u32 ID{};
+		u32 contextID{};
 
-        u32 viewportID{};
-        u32 lastViewportID{};
+		u32 viewportID{};
+		u32 lastViewportID{};
 
-        u32 mesh3DID{};
-        u32 lastMesh3DID{};
+		u32 mesh3DID{};
+		u32 lastMesh3DID{};
 
-        u32 mesh2DID{};
-        u32 lastMesh2DID{};
-    };
+		u32 mesh2DID{};
+		u32 lastMesh2DID{};
+	};
 }

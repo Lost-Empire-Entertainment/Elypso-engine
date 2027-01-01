@@ -25,7 +25,7 @@ namespace ElypsoEngine::Graphics
 
 namespace ElypsoEngine::Core
 {
-    using KalaWindow::Core::KalaWindowCore;
+	using KalaWindow::Core::KalaWindowCore;
 
 	using std::unordered_map;
 	using std::vector;

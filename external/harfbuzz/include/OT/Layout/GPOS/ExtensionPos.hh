@@ -7,7 +7,7 @@ namespace GPOS_impl {
 
 struct ExtensionPos : Extension<ExtensionPos>
 {
-  typedef struct PosLookupSubTable SubTable;
+	typedef struct PosLookupSubTable SubTable;
 };
 
 }

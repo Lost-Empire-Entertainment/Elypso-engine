@@ -27,124 +27,124 @@ using VkPipeline = VkPipeline_T*;
 
 namespace KalaGraphics::Widgets
 {
-    class Text;
+	class Text;
 }
 
 namespace KalaGraphics::Graphics
 {
-    using KalaHeaders::KalaMath::mat4;
-    using KalaHeaders::KalaMath::vec4;
+	using KalaHeaders::KalaMath::mat4;
+	using KalaHeaders::KalaMath::vec4;
 
-    using KalaGraphics::Core::KalaGraphicsRegistry;
+	using KalaGraphics::Core::KalaGraphicsRegistry;
 
-    using std::filesystem::path;
-    using std::string;
-    using std::string_view;
-    using std::vector;
-    using std::pair;
+	using std::filesystem::path;
+	using std::string;
+	using std::string_view;
+	using std::vector;
+	using std::pair;
 
-    struct ShaderModuleData
-    {
-        VkShaderModule vkModule_vert{};
-        uintptr_t spvModule_vert{};
+	struct ShaderModuleData
+	{
+		VkShaderModule vkModule_vert{};
+		uintptr_t spvModule_vert{};
 
-        VkShaderModule vkModule_frag{};
-        uintptr_t spvModule_frag{};
+		VkShaderModule vkModule_frag{};
+		uintptr_t spvModule_frag{};
 
-        bool usingGeom{};
-        VkShaderModule vkModule_geom{};
-        uintptr_t spvModule_geom{};
-    };
+		bool usingGeom{};
+		VkShaderModule vkModule_geom{};
+		uintptr_t spvModule_geom{};
+	};
 
-    class LIB_API Shader
-    {
-    friend class GraphicsContext;
-    friend class HitTest;
-    friend class Viewport;
-    friend class Material;
-    friend class Camera;
-    friend class Texture;
-    friend class Mesh;
-    friend class KalaGraphics::Widgets::Text;
-    friend KalaGraphicsRegistry<Shader>;
-    public:
-        KNODISCARD
+	class LIB_API Shader
+	{
+	friend class GraphicsContext;
+	friend class HitTest;
+	friend class Viewport;
+	friend class Material;
+	friend class Camera;
+	friend class Texture;
+	friend class Mesh;
+	friend class KalaGraphics::Widgets::Text;
+	friend KalaGraphicsRegistry<Shader>;
+	public:
+		KNODISCARD
 		static KalaGraphicsRegistry<Shader>& GetRegistry();
 
-        //Create a blank shader that isn't attached to any viewports or mesh and has no data,
-        //you must give it a viewport and set shader data to use it for meshes
-        KNODISCARD
+		//Create a blank shader that isn't attached to any viewports or mesh and has no data,
+		//you must give it a viewport and set shader data to use it for meshes
+		KNODISCARD
 		static Shader* Initialize(
-            u32 viewportID,
-            bool is2D,
-            path&& vertPath,
-            path&& fragPath,
-            path&& geomPath = {});
+			u32 viewportID,
+			bool is2D,
+			path&& vertPath,
+			path&& fragPath,
+			path&& geomPath = {});
 
-        KNODISCARD
+		KNODISCARD
 		u32 GetID() const;
-        KNODISCARD 
+		KNODISCARD 
 		u32 GetViewportID() const;
-        KNODISCARD
+		KNODISCARD
 		const vector<u32>& GetCameraIDs() const;
-        KNODISCARD
+		KNODISCARD
 		const vector<u32>& GetTextureIDs() const;
-        KNODISCARD
+		KNODISCARD
 		const vector<u32>& GetMaterialIDs() const;
 
-        KNODISCARD
-        const vector<u32>& GetTextWidgetIDs() const;
+		KNODISCARD
+		const vector<u32>& GetTextWidgetIDs() const;
 
-        //The ID of the fallback pink and black tile texture
-        u32 GetFallbackTextureID() const;
-        //The ID of the root white texture
-        u32 GetRootTextureID() const;
+		//The ID of the fallback pink and black tile texture
+		u32 GetFallbackTextureID() const;
+		//The ID of the root white texture
+		u32 GetRootTextureID() const;
 
-        KNODISCARD
+		KNODISCARD
 		bool Is2D() const;
 
-        KNODISCARD
+		KNODISCARD
 		const vector<VkDescriptorSetLayout>& GetDescriptorSetLayouts();
 
-        void Destroy();
-    private:
-        ~Shader();
+		void Destroy();
+	private:
+		~Shader();
 
-        static void DestroyVkShaderModules(vector<VkShaderModule> modules);
+		static void DestroyVkShaderModules(vector<VkShaderModule> modules);
 
-        KNODISCARD
+		KNODISCARD
 		static const vector<path>& GetRequiredRootVertexShaders();
-        KNODISCARD
+		KNODISCARD
 		static const vector<path>& GetRequiredRootFragmentShaders();
 
-        u32 ID{};
-        u32 viewportID{};
+		u32 ID{};
+		u32 viewportID{};
 
-        vector<u32> textureIDs{};
-        vector<u32> cameraIDs{};
-        vector<u32> materialIDs{};
+		vector<u32> textureIDs{};
+		vector<u32> cameraIDs{};
+		vector<u32> materialIDs{};
 
-        vector<u32> textWidgetIDs{};
+		vector<u32> textWidgetIDs{};
 
-        u32 fallbackTextureID{};
-        u32 rootTextureID{};
+		u32 fallbackTextureID{};
+		u32 rootTextureID{};
 
-        bool overrideRootDeletePermission{};
-        bool isRootShader{};
+		bool overrideRootDeletePermission{};
+		bool isRootShader{};
 
-        //used only to prevent shader from removing its ID from
-        //viewport shader IDs list if the viewport
-        //destroy function called the destroy function of this shader 
-        bool isDestroyingViewport{};
+		//used only to prevent shader from removing its ID from
+		//viewport shader IDs list if the viewport
+		//destroy function called the destroy function of this shader 
+		bool isDestroyingViewport{};
 
-        bool is2D{};
+		bool is2D{};
 
-        bool hasDrawn3DCamera{};
-        bool hasDrawn2DCamera{};
+		bool hasDrawn3DCamera{};
+		bool hasDrawn2DCamera{};
 
-        ShaderModuleData shaderModuleData{};
-        vector<VkDescriptorSetLayout> descriptorSetLayouts{};
-        VkPipelineLayout pipelineLayout{};
-        VkPipeline pipeline{};
-    };
+		ShaderModuleData shaderModuleData{};
+		vector<VkDescriptorSetLayout> descriptorSetLayouts{};
+		VkPipelineLayout pipelineLayout{};
+		VkPipeline pipeline{};
+	};
 }

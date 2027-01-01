@@ -75,39 +75,39 @@ static constexpr u8 MAX_FIXED_STEPS_PER_FRAME = 3;
 
 struct FrameLogic
 {
-    f64 deltaTime{};
-    f64 frameTime{};
+	f64 deltaTime{};
+	f64 frameTime{};
 
-    //seconds between updated fps, frame length, 1% lows and 0.1% lows
-    f32 frameTimeInterval{};
+	//seconds between updated fps, frame length, 1% lows and 0.1% lows
+	f32 frameTimeInterval{};
 
-    f64 rawFPS{};
+	f64 rawFPS{};
 
-    //total allowed samples
-    u32 totalFrameTimeSampleCount{};
-    //stored samples
-    vector<f64> frameTimes{};
+	//total allowed samples
+	u32 totalFrameTimeSampleCount{};
+	//stored samples
+	vector<f64> frameTimes{};
 
-    //next ring-buffer slot to overwrite
-    u32 frameTimeSampleIndex{};
-    //current sample count
-    u32 frameTimeSampleCount{};
+	//next ring-buffer slot to overwrite
+	u32 frameTimeSampleIndex{};
+	//current sample count
+	u32 frameTimeSampleCount{};
 
-    f64 finalFPS{};
-    f64 frameLength{};
+	f64 finalFPS{};
+	f64 frameLength{};
 
-    f64 onePercentLowFPS{};
-    f64 zeroOnePercentLowFPS{};
+	f64 onePercentLowFPS{};
+	f64 zeroOnePercentLowFPS{};
 
-    f64 stepAccumulator{};
+	f64 stepAccumulator{};
 
-    f64 fpsWindowFrames{};
-    f64 fpsWindowAccumulation{};
+	f64 fpsWindowFrames{};
+	f64 fpsWindowAccumulation{};
 
-    time_point<steady_clock> lastFrameTime{};
-    time_point<steady_clock, duration<long long, ratio<1, 1000000000>>> frameStart{};
+	time_point<steady_clock> lastFrameTime{};
+	time_point<steady_clock, duration<long long, ratio<1, 1000000000>>> frameStart{};
 
-    u8 fixedStepsThisFrame{};
+	u8 fixedStepsThisFrame{};
 };
 
 static FrameLogic frameLogic{}; 
@@ -120,332 +120,332 @@ static void ValidateEngineContent();
 
 namespace ElypsoEngine::Core
 {
-    f64 EngineCore::GetDeltaTime() { return frameLogic.deltaTime; }
-    f64 EngineCore::GetFrameTime() { return frameLogic.frameTime; }
+	f64 EngineCore::GetDeltaTime() { return frameLogic.deltaTime; }
+	f64 EngineCore::GetFrameTime() { return frameLogic.frameTime; }
 
-    f32 EngineCore::GetFramerateTimeInterval() { return frameLogic.frameTimeInterval; }
-    void EngineCore::SetFramerateTimeInterval(f32 newValue)
-    {
-        f32 clamped = clamp(newValue, 0.05f, 1.0f);
-        frameLogic.frameTimeInterval = clamped;
-    }
+	f32 EngineCore::GetFramerateTimeInterval() { return frameLogic.frameTimeInterval; }
+	void EngineCore::SetFramerateTimeInterval(f32 newValue)
+	{
+		f32 clamped = clamp(newValue, 0.05f, 1.0f);
+		frameLogic.frameTimeInterval = clamped;
+	}
 
-    u16 EngineCore::GetFrameTimeSampleCount() { return frameLogic.totalFrameTimeSampleCount; }
-    void EngineCore::SetFrameTimeSampleCount(u16 newValue)
-    {
-        frameLogic.totalFrameTimeSampleCount = max(
-            newValue,
-            MIN_FPS_FRAME_TIME_SAMPLE_COUNT);
+	u16 EngineCore::GetFrameTimeSampleCount() { return frameLogic.totalFrameTimeSampleCount; }
+	void EngineCore::SetFrameTimeSampleCount(u16 newValue)
+	{
+		frameLogic.totalFrameTimeSampleCount = max(
+			newValue,
+			MIN_FPS_FRAME_TIME_SAMPLE_COUNT);
 
-        frameLogic.frameTimes.clear();
-        frameLogic.frameTimes.resize(frameLogic.totalFrameTimeSampleCount);
+		frameLogic.frameTimes.clear();
+		frameLogic.frameTimes.resize(frameLogic.totalFrameTimeSampleCount);
 
-        frameLogic.frameTimeSampleIndex = 0;
-        frameLogic.frameTimeSampleCount = 0;
-    }
+		frameLogic.frameTimeSampleIndex = 0;
+		frameLogic.frameTimeSampleCount = 0;
+	}
 
-    f64 EngineCore::GetAverageFPS()         { return frameLogic.finalFPS; }
-    f64 EngineCore::GetAverageFrameLength() { return frameLogic.frameLength * 1000.0; }
+	f64 EngineCore::GetAverageFPS()         { return frameLogic.finalFPS; }
+	f64 EngineCore::GetAverageFrameLength() { return frameLogic.frameLength * 1000.0; }
 
-    f64 EngineCore::GetOnePercentLowFPS()          { return frameLogic.onePercentLowFPS; }
-    f64 EngineCore::GetZeroPointOnePercentLowFPS() { return frameLogic.zeroOnePercentLowFPS; }
+	f64 EngineCore::GetOnePercentLowFPS()          { return frameLogic.onePercentLowFPS; }
+	f64 EngineCore::GetZeroPointOnePercentLowFPS() { return frameLogic.zeroOnePercentLowFPS; }
 }
 
 int main()
 {
-    Log::Print(
-        "\n======================================================================"
+	Log::Print(
+		"\n======================================================================"
 		"\nSTARTING ENGINE INITIALIZATION"
 		"\n======================================================================\n");
 
-    EngineCore::SetFrameTimeSampleCount(MIN_FPS_FRAME_TIME_SAMPLE_COUNT);
-    frameLogic.lastFrameTime = steady_clock::now();
-    //always default frame time interval to 0.5f
-    frameLogic.frameTimeInterval = 0.5f;
+	EngineCore::SetFrameTimeSampleCount(MIN_FPS_FRAME_TIME_SAMPLE_COUNT);
+	frameLogic.lastFrameTime = steady_clock::now();
+	//always default frame time interval to 0.5f
+	frameLogic.frameTimeInterval = 0.5f;
 
-    //engine-side initialization
-    EngineInit();
+	//engine-side initialization
+	EngineInit();
 
-    Log::Print(
-        "\n======================================================================"
+	Log::Print(
+		"\n======================================================================"
 		"\nSTARTING USER INITIALIZATION"
 		"\n======================================================================\n");
 
-    //user initialization
-    Init();
+	//user initialization
+	Init();
 
-    Log::Print(
-        "\n======================================================================"
+	Log::Print(
+		"\n======================================================================"
 		"\nSTARTING ENGINE UPDATE"
 		"\n======================================================================\n");
 
-    auto globalEarlyUpdate = []() -> void
-        {
-            //start-of-frame timing logic
-            FrameEarlyUpdate();
+	auto globalEarlyUpdate = []() -> void
+		{
+			//start-of-frame timing logic
+			FrameEarlyUpdate();
 
-            KalaGraphicsCore::SetDeltaTime(EngineCore::GetDeltaTime());
+			KalaGraphicsCore::SetDeltaTime(EngineCore::GetDeltaTime());
 
-            //kalagraphics update
-            GraphicsContext::EarlyUpdate();
+			//kalagraphics update
+			GraphicsContext::EarlyUpdate();
 
-            //user early logic
-            EarlyUpdate();
-        };
-    auto globalUpdate = []() -> void
-        {
-            //validate scenes and entities
-            ValidateEngineContent();
+			//user early logic
+			EarlyUpdate();
+		};
+	auto globalUpdate = []() -> void
+		{
+			//validate scenes and entities
+			ValidateEngineContent();
 
-            for (EngineWindow* ew : EngineWindow::GetRegistry().GetAllContent())
-            {
-                GraphicsContext* gctx{};
-                string err = GraphicsContext::GetRegistry().GetContent(ew->GetGraphicsContextID(), gctx);
-                if (!err.empty())
-                {
-                    KalaWindowCore::ForceClose(
-                        "Elypso engine main loop error",
-                        "Failed to update graphics context input states because "
-                        "engine window '" + to_string(ew->GetID()) + "' graphics context was invalid! Reason: " + err);
-                }
+			for (EngineWindow* ew : EngineWindow::GetRegistry().GetAllContent())
+			{
+				GraphicsContext* gctx{};
+				string err = GraphicsContext::GetRegistry().GetContent(ew->GetGraphicsContextID(), gctx);
+				if (!err.empty())
+				{
+					KalaWindowCore::ForceClose(
+						"Elypso engine main loop error",
+						"Failed to update graphics context input states because "
+						"engine window '" + to_string(ew->GetID()) + "' graphics context was invalid! Reason: " + err);
+				}
 
-                ProcessWindow* pw{};
-                err = ProcessWindow::GetRegistry().GetContent(ew->GetWindowContextID(), pw);
-                if (!err.empty())
-                {
-                    KalaWindowCore::ForceClose(
-                        "Elypso engine main loop error",
-                        "Failed to update graphics context input states because "
-                        "engine window '" + to_string(ew->GetID()) + "' process window was invalid! Reason: " + err);
-                }
+				ProcessWindow* pw{};
+				err = ProcessWindow::GetRegistry().GetContent(ew->GetWindowContextID(), pw);
+				if (!err.empty())
+				{
+					KalaWindowCore::ForceClose(
+						"Elypso engine main loop error",
+						"Failed to update graphics context input states because "
+						"engine window '" + to_string(ew->GetID()) + "' process window was invalid! Reason: " + err);
+				}
 
-                Input* input{};
-                err = Input::GetRegistry().GetContent(pw->GetInputID(), input);
-                if (!err.empty())
-                {
-                    KalaWindowCore::ForceClose(
-                        "Elypso engine main loop error",
-                        "Failed to update graphics context input states because "
-                        "the process window '" + to_string(ew->GetWindowContextID()) + "' input was invalid! Reason: " + err);
-                }
+				Input* input{};
+				err = Input::GetRegistry().GetContent(pw->GetInputID(), input);
+				if (!err.empty())
+				{
+					KalaWindowCore::ForceClose(
+						"Elypso engine main loop error",
+						"Failed to update graphics context input states because "
+						"the process window '" + to_string(ew->GetWindowContextID()) + "' input was invalid! Reason: " + err);
+				}
 
-                gctx->SetModifierChar(MessageLoop::GetModifierChar());
+				gctx->SetModifierChar(MessageLoop::GetModifierChar());
 
-                gctx->SetBackspaceState(MessageLoop::GetBackspaceState());
-                gctx->SetTabState(MessageLoop::GetTabState());
+				gctx->SetBackspaceState(MessageLoop::GetBackspaceState());
+				gctx->SetTabState(MessageLoop::GetTabState());
 
-                gctx->SetLeftArrowState(MessageLoop::GetLeftArrowState());
-                gctx->SetRightArrowState(MessageLoop::GetRightArrowState());
-                gctx->SetUpArrowState(MessageLoop::GetUpArrowState());
-                gctx->SetDownArrowState(MessageLoop::GetDownArrowState());
+				gctx->SetLeftArrowState(MessageLoop::GetLeftArrowState());
+				gctx->SetRightArrowState(MessageLoop::GetRightArrowState());
+				gctx->SetUpArrowState(MessageLoop::GetUpArrowState());
+				gctx->SetDownArrowState(MessageLoop::GetDownArrowState());
 
-                gctx->SetHeldKeys(input->GetHeldKeys());
-                gctx->SetPressedKeys(input->GetPressedKeys());
-                gctx->SetReleasedKeys(input->GetReleasedKeys());
+				gctx->SetHeldKeys(input->GetHeldKeys());
+				gctx->SetPressedKeys(input->GetPressedKeys());
+				gctx->SetReleasedKeys(input->GetReleasedKeys());
 
-                gctx->SetHeldMouseButtons(input->GetHeldMouseButtons());
-                gctx->SetPressedMouseButtons(input->GetPressedMouseButtons());
-                gctx->SetReleasedMouseButtons(input->GetReleasedMouseButtons());
-                gctx->SetDoubleClickedMouseButtons(input->GetDoubleClickedMouseButtons());
-                gctx->SetDraggingMouseButtons(input->GetDraggingMouseButtons());
+				gctx->SetHeldMouseButtons(input->GetHeldMouseButtons());
+				gctx->SetPressedMouseButtons(input->GetPressedMouseButtons());
+				gctx->SetReleasedMouseButtons(input->GetReleasedMouseButtons());
+				gctx->SetDoubleClickedMouseButtons(input->GetDoubleClickedMouseButtons());
+				gctx->SetDraggingMouseButtons(input->GetDraggingMouseButtons());
 
-                gctx->SetScrollWheelDelta(input->GetScrollwheelDelta());
-                gctx->SetMousePos(input->GetMousePosition());
-            }
+				gctx->SetScrollWheelDelta(input->GetScrollwheelDelta());
+				gctx->SetMousePos(input->GetMousePosition());
+			}
 
-            while (frameLogic.stepAccumulator >= FIXED_DELTA
-                   && frameLogic.fixedStepsThisFrame < MAX_FIXED_STEPS_PER_FRAME)
-            {
-                FixedUpdate();
+			while (frameLogic.stepAccumulator >= FIXED_DELTA
+				&& frameLogic.fixedStepsThisFrame < MAX_FIXED_STEPS_PER_FRAME)
+			{
+				FixedUpdate();
 
-                frameLogic.stepAccumulator -= FIXED_DELTA;
-                frameLogic.fixedStepsThisFrame++;
-            }
+				frameLogic.stepAccumulator -= FIXED_DELTA;
+				frameLogic.fixedStepsThisFrame++;
+			}
 
-            //user update logic
-            Update();
+			//user update logic
+			Update();
 
-            //kalagraphics update
-            GraphicsContext::Update();
-        };
-    auto globalLateUpdate = []() -> void
-        {
-            //user late update logic
-            LateUpdate();
+			//kalagraphics update
+			GraphicsContext::Update();
+		};
+	auto globalLateUpdate = []() -> void
+		{
+			//user late update logic
+			LateUpdate();
 
-            //kalagraphics update
-            GraphicsContext::LateUpdate();
+			//kalagraphics update
+			GraphicsContext::LateUpdate();
 
-            //end-of-frame timing logic
-            FrameLateUpdate();
-        };
+			//end-of-frame timing logic
+			FrameLateUpdate();
+		};
 
-    while(true)
-    {
-        ProcessWindow::Update(
-            globalEarlyUpdate,
-            globalUpdate,
-            globalLateUpdate);
-    }
+	while(true)
+	{
+		ProcessWindow::Update(
+			globalEarlyUpdate,
+			globalUpdate,
+			globalLateUpdate);
+	}
 }
 
 void EngineInit()
 {
-    bool outResult{};
-    string err = IsStringInRange(
-        appConfig.title, 
-        MIN_NAME_LENGTH, 
-        MAX_NAME_LENGTH,
-        outResult);
+	bool outResult{};
+	string err = IsStringInRange(
+		appConfig.title, 
+		MIN_NAME_LENGTH, 
+		MAX_NAME_LENGTH,
+		outResult);
 
-    if (!err.empty())
-    {
-        KalaWindowCore::ForceClose(
-            "Elypso Engine main loop error",
-            "Failed to initialize Elypso Engine! Reason: " + err);
-    }
-    if (!outResult)
-    {
-        KalaWindowCore::ForceClose(
-            "Elypso Engine main loop error",
-            "Failed to initialize Elypso Engine because "
-            "program title length was out of range!");
-    }
-        
-    Window_Global::SetAppName(string(appConfig.title));
-    KalaGraphicsCore::SetExternalHandler(KalaWindowCore::ForceClose);
+	if (!err.empty())
+	{
+		KalaWindowCore::ForceClose(
+			"Elypso Engine main loop error",
+			"Failed to initialize Elypso Engine! Reason: " + err);
+	}
+	if (!outResult)
+	{
+		KalaWindowCore::ForceClose(
+			"Elypso Engine main loop error",
+			"Failed to initialize Elypso Engine because "
+			"program title length was out of range!");
+	}
+		
+	Window_Global::SetAppName(string(appConfig.title));
+	KalaGraphicsCore::SetExternalHandler(KalaWindowCore::ForceClose);
 
-    if (appConfig.pos == 0)
-    {
-        //TODO: set window pos to monitor center
-    }
+	if (appConfig.pos == 0)
+	{
+		//TODO: set window pos to monitor center
+	}
 
-    EngineWindow* ew = EngineWindow::Initialize(
-        string(appConfig.title),
-        appConfig.pos,
-        appConfig.size);
-    
-    if (!ew)
-    {
-        KalaWindowCore::ForceClose(
-            "Elypso engine main loop error",
-            "Failed to create primary window!");
-    }
+	EngineWindow* ew = EngineWindow::Initialize(
+		string(appConfig.title),
+		appConfig.pos,
+		appConfig.size);
+	
+	if (!ew)
+	{
+		KalaWindowCore::ForceClose(
+			"Elypso engine main loop error",
+			"Failed to create primary window!");
+	}
 
-    Log::Print(
-        "Finished initializing Elypso Engine!",
-        "EE_MAIN",
-        LogType::LOG_SUCCESS);
+	Log::Print(
+		"Finished initializing Elypso Engine!",
+		"EE_MAIN",
+		LogType::LOG_SUCCESS);
 }
 
 void FrameEarlyUpdate()
 {
-    frameLogic.fixedStepsThisFrame = 0;
+	frameLogic.fixedStepsThisFrame = 0;
 
-    frameLogic.frameStart = steady_clock::now();
-    duration<f64> delta = frameLogic.frameStart - frameLogic.lastFrameTime;
-    frameLogic.lastFrameTime = frameLogic.frameStart;
+	frameLogic.frameStart = steady_clock::now();
+	duration<f64> delta = frameLogic.frameStart - frameLogic.lastFrameTime;
+	frameLogic.lastFrameTime = frameLogic.frameStart;
 
-    f64 rawSeconds = delta.count();
+	f64 rawSeconds = delta.count();
 
-    frameLogic.fpsWindowAccumulation += rawSeconds;
-    frameLogic.fpsWindowFrames++;
+	frameLogic.fpsWindowAccumulation += rawSeconds;
+	frameLogic.fpsWindowFrames++;
 
-    frameLogic.rawFPS = (rawSeconds > 0.0) 
-        ? (1.0 / rawSeconds) 
-        : 0.0;
+	frameLogic.rawFPS = (rawSeconds > 0.0) 
+		? (1.0 / rawSeconds) 
+		: 0.0;
 
-    frameLogic.frameTimes[frameLogic.frameTimeSampleIndex] = rawSeconds;
+	frameLogic.frameTimes[frameLogic.frameTimeSampleIndex] = rawSeconds;
 
-    frameLogic.frameTimeSampleIndex = 
-        (frameLogic.frameTimeSampleIndex + 1)
-        % frameLogic.totalFrameTimeSampleCount;
+	frameLogic.frameTimeSampleIndex = 
+		(frameLogic.frameTimeSampleIndex + 1)
+		% frameLogic.totalFrameTimeSampleCount;
 
-    if (frameLogic.frameTimeSampleCount < frameLogic.totalFrameTimeSampleCount)
-    {
-        frameLogic.frameTimeSampleCount++;
-    }
+	if (frameLogic.frameTimeSampleCount < frameLogic.totalFrameTimeSampleCount)
+	{
+		frameLogic.frameTimeSampleCount++;
+	}
 
-    if (frameLogic.fpsWindowAccumulation >= frameLogic.frameTimeInterval)
-    {
-        frameLogic.finalFPS = 
-            scast<f64>(frameLogic.fpsWindowFrames) 
-            / frameLogic.fpsWindowAccumulation;
+	if (frameLogic.fpsWindowAccumulation >= frameLogic.frameTimeInterval)
+	{
+		frameLogic.finalFPS = 
+			scast<f64>(frameLogic.fpsWindowFrames) 
+			/ frameLogic.fpsWindowAccumulation;
 
-        frameLogic.frameLength =
-            frameLogic.fpsWindowAccumulation
-            / frameLogic.fpsWindowFrames;
+		frameLogic.frameLength =
+			frameLogic.fpsWindowAccumulation
+			/ frameLogic.fpsWindowFrames;
 
-        frameLogic.fpsWindowAccumulation = 0.0;
-        frameLogic.fpsWindowFrames = 0;
+		frameLogic.fpsWindowAccumulation = 0.0;
+		frameLogic.fpsWindowFrames = 0;
 
-        vector<f64> sortedFrameTimes = frameLogic.frameTimes;
+		vector<f64> sortedFrameTimes = frameLogic.frameTimes;
 
-        sort(
-            sortedFrameTimes.begin(),
-            sortedFrameTimes.begin() + frameLogic.frameTimeSampleCount,
-            greater<f64>());
+		sort(
+			sortedFrameTimes.begin(),
+			sortedFrameTimes.begin() + frameLogic.frameTimeSampleCount,
+			greater<f64>());
 
-        u32 onePercentCount = max(1u, frameLogic.frameTimeSampleCount / 100);
-        u32 zeroOnePercentCount = max(1u, frameLogic.frameTimeSampleCount / 1000);
+		u32 onePercentCount = max(1u, frameLogic.frameTimeSampleCount / 100);
+		u32 zeroOnePercentCount = max(1u, frameLogic.frameTimeSampleCount / 1000);
 
-        f64 onePercentAccumulation{};
-        for (u32 i = 0; i < onePercentCount; i++)
-        {
-            onePercentAccumulation += sortedFrameTimes[i];
-        }
+		f64 onePercentAccumulation{};
+		for (u32 i = 0; i < onePercentCount; i++)
+		{
+			onePercentAccumulation += sortedFrameTimes[i];
+		}
 
-        f64 zeroOnePercentAccumulation{};
-        for (u32 i = 0; i < zeroOnePercentCount; i++)
-        {
-            zeroOnePercentAccumulation += sortedFrameTimes[i];
-        }
+		f64 zeroOnePercentAccumulation{};
+		for (u32 i = 0; i < zeroOnePercentCount; i++)
+		{
+			zeroOnePercentAccumulation += sortedFrameTimes[i];
+		}
 
-        f64 onePercentFrameTime = onePercentAccumulation / onePercentCount;
-        f64 zeroOnePercentFrameTime = zeroOnePercentAccumulation / zeroOnePercentCount;
+		f64 onePercentFrameTime = onePercentAccumulation / onePercentCount;
+		f64 zeroOnePercentFrameTime = zeroOnePercentAccumulation / zeroOnePercentCount;
 
-        frameLogic.onePercentLowFPS = 1.0 / onePercentFrameTime;
-        frameLogic.zeroOnePercentLowFPS = 1.0 / zeroOnePercentFrameTime;
-    }
+		frameLogic.onePercentLowFPS = 1.0 / onePercentFrameTime;
+		frameLogic.zeroOnePercentLowFPS = 1.0 / zeroOnePercentFrameTime;
+	}
 
-    //unscaled, unclamped
-    frameLogic.frameTime = rawSeconds;
+	//unscaled, unclamped
+	frameLogic.frameTime = rawSeconds;
 
-    //regular deltatime
-    frameLogic.deltaTime = clamp(rawSeconds, 0.0, 0.1);
+	//regular deltatime
+	frameLogic.deltaTime = clamp(rawSeconds, 0.0, 0.1);
 
-    frameLogic.stepAccumulator += frameLogic.frameTime;
+	frameLogic.stepAccumulator += frameLogic.frameTime;
 }
 void FrameLateUpdate()
 {
-    /*
-    auto postWork = steady_clock::now();
-    auto elapsed = postWork - frameLogic.frameStart;
+	/*
+	auto postWork = steady_clock::now();
+	auto elapsed = postWork - frameLogic.frameStart;
 
-    auto frameEnd = steady_clock::now();
+	auto frameEnd = steady_clock::now();
 
-    Log::Print(
-        format(
-            "Smooth framerate: {:.2f} fps | "
-            "raw framerate: {:.2f} fps | "
-            "frame time: {:.5f} ms | "
-            "elapsed frame work: {:.5f} ms",
-            frameLogic.finalFPS,
-            frameLogic.rawFPS,
-            duration<f64, std::milli>(frameEnd - frameLogic.frameStart).count(),
-            duration<f64, std::milli>(elapsed).count()),
-        "EE_MAIN",
-        LogType::LOG_INFO);
-    */
+	Log::Print(
+		format(
+			"Smooth framerate: {:.2f} fps | "
+			"raw framerate: {:.2f} fps | "
+			"frame time: {:.5f} ms | "
+			"elapsed frame work: {:.5f} ms",
+			frameLogic.finalFPS,
+			frameLogic.rawFPS,
+			duration<f64, std::milli>(frameEnd - frameLogic.frameStart).count(),
+			duration<f64, std::milli>(elapsed).count()),
+		"EE_MAIN",
+		LogType::LOG_INFO);
+	*/
 }
 
 void ValidateEngineContent()
 {
-    if (EngineWindow::GetRegistry().GetAllContent().empty())
-    {
-        KalaWindowCore::ForceClose(
-            "Elypso Engine main loop error",
-            "All engine windows were destroyed, "
-            "the program has nowhere to draw to!");
-    }
+	if (EngineWindow::GetRegistry().GetAllContent().empty())
+	{
+		KalaWindowCore::ForceClose(
+			"Elypso Engine main loop error",
+			"All engine windows were destroyed, "
+			"the program has nowhere to draw to!");
+	}
 }

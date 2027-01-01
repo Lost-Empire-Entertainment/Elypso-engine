@@ -23,24 +23,24 @@ using ElypsoEditor::Graphics::Render;
 
 extern const AppConfig ElypsoEngine::Core::appConfig = 
 {
-    .title = "Elypso Engine",
-    .pos = 600
+	.title = "Elypso Engine",
+	.pos = 600
 };
 
 void ElypsoEngine::Core::Init()
 {
-    EngineCore::SetFramerateTimeInterval(1.0f);
+	EngineCore::SetFramerateTimeInterval(1.0f);
 
-    //print all user system info for now always at the very top
+	//print all user system info for now always at the very top
 
-    Log::Print(
-        KalaWindowCore::GetCPUInfoString() + "\n" +
-        KalaWindowCore::GetGPUInfoString() + "\n" +
-        KalaWindowCore::GetRAMInfoString(true) + "\n" +
-        KalaWindowCore::GetOSInfoString() + "\n");
+	Log::Print(
+		KalaWindowCore::GetCPUInfoString() + "\n" +
+		KalaWindowCore::GetGPUInfoString() + "\n" +
+		KalaWindowCore::GetRAMInfoString(true) + "\n" +
+		KalaWindowCore::GetOSInfoString() + "\n");
 
-    ElypsoEditorCore::Initialize();
-    Render::Initialize();
+	ElypsoEditorCore::Initialize();
+	Render::Initialize();
 }
 
 void ElypsoEngine::Core::EarlyUpdate()
@@ -55,12 +55,12 @@ void ElypsoEngine::Core::FixedUpdate()
 
 void ElypsoEngine::Core::Update()
 {
-    Render::Update();
+	Render::Update();
 }
 
 void ElypsoEngine::Core::LateUpdate()
 {
-    
+	
 }
 
 void ElypsoEngine::Core::Shutdown()
